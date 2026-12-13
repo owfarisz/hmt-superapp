@@ -2,6 +2,8 @@
 
 Web himpunan untuk HMT-ITB: halaman publik dan dashboard anggota. Cakupannya mengikuti [PRD](../docs/PRD.md) dan [TRD](../docs/TRD.md).
 
+**Baru melanjutkan proyek ini? Mulai dari [HANDOFF.md](../HANDOFF.md).**
+
 ## Menjalankan
 
 Butuh Node 22 atau lebih baru.
@@ -60,6 +62,4 @@ Batasnya: perhitungan masih di browser, jadi orang yang paham teknis bisa memals
 
 ## Menyambung ke FastAPI
 
-1. Ganti `dispatch` dan `getState` di `src/lib/store.ts` menjadi pemanggilan API.
-2. Pindahkan `rules.ts`, `permissions.ts`, dan `actions.ts` ke server. Tes di `tests/` bisa dipakai sebagai daftar perilaku yang harus sama.
-3. Ganti `src/app/pages/Login.tsx` dengan login asli.
+Mengganti `src/lib/store.ts` saja tidak cukup, karena izin, hitungan, dan penyaringan data juga harus pindah ke server. Langkahnya ada di [HANDOFF, bagian 16](../HANDOFF.md#16-memindahkan-ke-backend-asli).

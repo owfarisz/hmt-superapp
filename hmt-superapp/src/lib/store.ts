@@ -7,7 +7,7 @@ import { dateKey } from './time';
 /**
  * Pengganti server untuk prototipe: satu objek State di localStorage.
  * Dua jendela di peramban yang sama saling melihat perubahan lewat event `storage`.
- * Saat FastAPI siap, hanya berkas ini yang diganti menjadi pemanggilan API.
+ * Saat pindah ke FastAPI, izin dan hitungan ikut pindah ke server. Lihat HANDOFF.md bagian 16.
  */
 const KEY = 'hmt-demo', SESSION = 'hmt-demo-akun';
 let state: State | null = null, raw: string | null = null;
