@@ -1,5 +1,6 @@
-/** Ilustrasi barang sampai Badan Usaha mengunggah foto asli. */
-export function Merch({ name, color, className }: { name: string; color: string; className?: string }) {
+/** Ilustrasi barang sampai Badan Usaha meng-upload foto asli. */
+export function Merch({ name, color, image, className }: { name: string; color: string; image?: string; className?: string }) {
+  if (image) return <img src={image} alt={name} loading="lazy" decoding="async" className={className} />;
   const k = name.toLowerCase(), ink = '#20150F', shape = /jaket|hoodie/.test(k) ? <><path d="M66 34 90 22h20l24 12 24 22-14 70-16-4V142H72v-20l-16 4-14-70z" fill={color} /><path d="M100 24v118" stroke="#fff" strokeOpacity=".55" strokeWidth="2.5" strokeDasharray="5 4" /><path d="M88 23q12 16 24 0l6 4-18 20-18-20z" fill={ink} opacity=".28" /><path d="M78 98h16v20H78zM106 98h16v20h-16z" fill={ink} opacity=".16" /><circle cx="82" cy="66" r="7" fill="#F7BC53" /></>
     : /kaus|kaos|shirt/.test(k) ? <><path d="M70 34 90 26q10 10 20 0l20 8 24 24-16 18-12-8v74H74V68l-12 8-16-18z" fill={color} /><path d="M80 92l20-24 20 24z" fill="#F0781C" /><path d="M86 92l14-16 14 16z" fill="#F7BC53" /></>
     : /topi/.test(k) ? <><path d="M58 92q2-48 42-48t42 48q-42-12-84 0z" fill={color} /><path d="M40 98q60-26 120 0 8 12-4 14-56-18-112 0-12-2-4-14z" fill={color} /><path d="M58 92q42-12 84 0v7q-42-12-84 0z" fill="#AB3434" /></>

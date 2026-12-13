@@ -1,11 +1,11 @@
 ---
 import Orang from './Orang.astro';
-import { DEPARTEMEN, KABINET, KETUA, PIMPINAN, TIM } from '@/lib/pengurus';
+import { DEPARTEMEN, KETUA, PIMPINAN, TIM } from '@/lib/pengurus';
 ---
-<section id="pengurus" class="relative scroll-mt-16 overflow-hidden bg-r600 text-white">
+<section id="pengurus" class="relative scroll-mt-16 overflow-hidden text-white" style="background:linear-gradient(180deg,#5E0208 0%,#99000D 22%,#99000D 60%,#B8261A 82%,#C9401F 100%)">
   <div class="bara" aria-hidden="true"></div>
   <div class="relative mx-auto max-w-[1400px] px-4 py-16 sm:px-8 lg:py-24">
-    <div class="mx-auto max-w-[1176px]"><h2 class="display text-[34px] sm:text-[44px]">Kabinet {KABINET.nama}</h2><p class="mt-3 max-w-[46ch] text-lg text-r50">Pengurus HMT-ITB periode {KABINET.periode}.</p></div>
+    <div class="mx-auto max-w-[1176px]"><h2 class="judul">Orang-orang di baliknya</h2><p class="mt-5 max-w-[46ch] text-lg text-r50">Contoh struktur organisasi HMT-ITB. Nama dan foto menyusul dari kepengurusan baru.</p></div>
 
     <div class="bagan" id="bagan">
       <svg class="garis" aria-hidden="true"></svg>
@@ -32,9 +32,8 @@ import { DEPARTEMEN, KABINET, KETUA, PIMPINAN, TIM } from '@/lib/pengurus';
   .orang { position: relative; transition: opacity .25s; }
   .bingkai { position: relative; display: block; flex: none; aspect-ratio: 1; border-radius: var(--r); background: var(--color-r100); transition: background-color .25s, box-shadow .35s, translate .35s var(--ease-out-quart); --r: 20px; }
   .potong { position: absolute; inset: 0; clip-path: inset(0 0 0 0 round var(--r)); transition: clip-path .3s; }
-  .potong img { position: absolute; bottom: 0; left: 50%; height: 93%; width: auto; max-width: none; translate: -50% 0; transform-origin: 50% 100%; transition: scale .45s cubic-bezier(.3, 1.5, .5, 1), translate .7s var(--ease-out-quart); }
-  .ketua .potong img { height: 117%; }
-  .teks { display: block; }
+  .potong img { position: absolute; bottom: 0; left: 50%; height: 96%; width: auto; max-width: none; translate: -50% 0; transform-origin: 50% 100%; transition: scale .45s cubic-bezier(.3, 1.5, .5, 1), translate .7s var(--ease-out-quart); }
+    .teks { display: block; }
   .jabatan { display: block; font-weight: 680; font-stretch: 106%; line-height: 1.2; }
   .nama { display: block; text-wrap: balance; color: var(--color-r50); line-height: 1.3; margin-top: 3px; }
   .kecil { font-size: 12.5px; }

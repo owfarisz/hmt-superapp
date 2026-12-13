@@ -1,24 +1,25 @@
 ---
 import Base from './Base.astro';
 import { Mark } from '@/app/ui/Pit';
-interface Props { title: string; description?: string }
+interface Props { title: string; description?: string; /** Header tembus pandang di atas hero. */ hero?: boolean }
 const nav = [['/kabar', 'Kabar dan kajian'], ['/alumni', 'Alumni'], ['/katalog', 'Merchandise'], ['/#pengurus', 'Pengurus']];
+const { hero = false, ...base } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '');
 ---
-<Base {...Astro.props}>
+<Base {...base}>
   <a href="#isi" class="sr-only z-50 rounded bg-white px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Langsung ke isi</a>
-  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+  <header class:list={['kepala top-0 z-40', hero ? 'hero fixed inset-x-0' : 'sticky']}>
     <div class="mx-auto flex h-16 max-w-[1240px] items-center gap-4 px-4 sm:px-8">
-      <a href="/" class="mr-auto flex min-h-11 items-center gap-2.5"><Mark className="size-8" /><span class="display text-lg">HMT-ITB</span></a>
-      <nav aria-label="Menu utama" class="hidden items-center gap-1 md:flex">{nav.map(([h, t]) => <a href={h} aria-current={path === h ? 'page' : undefined} class="rounded-control px-3 py-2.5 font-medium hover:bg-r25 hover:text-r600 aria-[current]:text-r600">{t}</a>)}</nav>
-      <a href="/app" class="inline-flex min-h-11 items-center rounded-control bg-r500 px-4 font-semibold whitespace-nowrap text-white hover:bg-r600">Masuk anggota</a>
+      <a href="/" class="mr-auto flex min-h-11 items-center gap-2.5"><Mark className="mark-terang size-8" light /><Mark className="mark-gelap size-8" /><span class="display text-lg">HMT-ITB</span></a>
+      <nav aria-label="Menu utama" class="hidden items-center gap-1 md:flex">{nav.map(([h, t]) => <a href={h} aria-current={path === h ? 'page' : undefined} class="rounded-control px-3 py-2.5 font-medium hover:underline hover:underline-offset-4 aria-[current]:text-r600">{t}</a>)}</nav>
+      <a href="/app" class="inline-flex min-h-11 items-center rounded-control bg-r500 px-4 font-semibold whitespace-nowrap text-white hover:bg-r600">Login anggota</a>
     </div>
-    <nav aria-label="Menu utama" class="scroll-x flex gap-1 border-t border-line px-3 md:hidden">{nav.map(([h, t]) => <a href={h} aria-current={path === h ? 'page' : undefined} class="inline-flex min-h-11 items-center rounded-control px-2.5 text-sm font-medium whitespace-nowrap aria-[current]:text-r600">{t}</a>)}</nav>
+    <nav aria-label="Menu utama" class="scroll-x flex gap-1 px-3 md:hidden">{nav.map(([h, t]) => <a href={h} aria-current={path === h ? 'page' : undefined} class="inline-flex min-h-11 items-center rounded-control px-2.5 text-sm font-medium whitespace-nowrap aria-[current]:text-r600">{t}</a>)}</nav>
   </header>
   <main id="isi"><slot /></main>
   <footer class="bg-ink text-white">
     <div class="mx-auto grid max-w-[1240px] gap-8 px-4 py-12 sm:px-8 md:grid-cols-[1fr_auto]">
-      <div><div class="flex items-center gap-2.5"><Mark className="size-9" light /><span class="display text-xl">Himpunan Mahasiswa Tambang ITB</span></div><p class="mt-4 max-w-[58ch] text-white/75">Ini prototipe. Selain susunan pengurus, nama orang, angka, berita, dan harga di halaman ini hanya contoh dan belum mewakili data resmi HMT.</p></div>
+      <div><div class="flex items-center gap-2.5"><Mark className="size-9" light /><span class="display text-xl">Himpunan Mahasiswa Tambang ITB</span></div><p class="mt-4 max-w-[58ch] text-white/75">Ini prototipe. Berita yang mencantumkan itb.ac.id itu nyata, fotonya milik ITB dan panitia. Nama orang, angka, harga, dan kabar lainnya hanya contoh. Ilustrasi tambang dan merchandise dibuat dengan AI.</p></div>
       <ul class="flex flex-wrap items-start gap-x-6 gap-y-2 font-medium"><li><a class="inline-flex min-h-11 items-center hover:underline" href="/app">Dashboard anggota</a></li><li><a class="inline-flex min-h-11 items-center hover:underline" href="/privasi">Kebijakan privasi</a></li></ul>
     </div>
   </footer>

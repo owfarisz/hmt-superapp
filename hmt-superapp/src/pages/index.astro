@@ -1,34 +1,96 @@
 ---
 import Site from '@/layouts/Site.astro';
-import { Pit } from '@/app/ui/Pit';
 import { AlumniList, Catalog, Kajian, Magazines, News, Sosmas, pick } from '@/site/live';
 import { seed } from '@/lib/seed';
+import type { BidangId } from '@/lib/types';
 import Organogram from '@/site/Organogram.astro';
+import '@/styles/landing.css';
 const s = seed(); const init = pick(s);
 const wrap = 'mx-auto max-w-[1240px] px-4 sm:px-8';
+const manifesto = 'Hampir semua yang kamu pakai hari ini berawal dari tambang. Kami belajar mengambilnya dengan benar, untuk alam dan warga di sekitarnya.'.split(' ');
+const lapisan: [BidangId, string, string, string, string][] = [
+  ['pengembangan', 'Tumbuh bareng', 'Dari kaderisasi sampai malam jamer, setiap angkatan dibentuk dan dicatat perkembangannya.', '/media/berita/karangsambung-2.webp', 'linear-gradient(115deg,#4A0308,#99000D 55%,#CB181D)'],
+  ['internal', 'Saling jaga', 'Urusan akademik, beasiswa, olahraga, dan teman untuk semester yang berat.', '/media/futsal.webp', 'linear-gradient(115deg,#8E0B10,#D23A1E 55%,#F0781C)'],
+  ['keprofesian', 'Siap masuk industri', 'Kajian isu tambang, kelas software, dan pendampingan lomba nasional.', '/media/berita/mining-talks.webp', 'linear-gradient(115deg,#081F49,#0E367C 55%,#2C5AAE)'],
+  ['eksternal', 'Keluar kampus', 'Jaringan alumni, himpunan tambang lain, dosen, dan kabinet kampus.', '/media/berita/siginjai.webp', 'linear-gradient(115deg,#3A0F3D,#8C1636 55%,#EF3B2C)'],
+];
 ---
-<Site title="HMT-ITB, Himpunan Mahasiswa Tambang ITB">
-  <section class="relative overflow-hidden bg-r50 lg:h-[min(760px,calc(100dvh-64px))]">
-    <Pit className="absolute top-0 right-0 hidden h-full w-[62%] translate-x-[12%] scale-125 lg:block" />
-    <div class={`${wrap} relative flex h-full flex-col justify-center pt-12 pb-10 lg:py-16`}>
-      <h1 class="display max-w-[10ch] text-[clamp(2.75rem,6.4vw,5.4rem)] text-r600">Himpunan Mahasiswa Tambang ITB</h1>
-      <p class="mt-6 max-w-[40ch] text-lg leading-relaxed sm:text-xl">Tempat mahasiswa Teknik Pertambangan belajar, berhimpun, dan mengkaji isu tambang Indonesia.</p>
-      <div class="mt-8 flex flex-wrap gap-3"><a href="/kabar" class="inline-flex min-h-12 items-center rounded-control bg-r500 px-5 font-semibold text-white hover:bg-r600">Baca kabar terbaru</a><a href="#pengurus" class="inline-flex min-h-12 items-center rounded-control bg-white px-5 font-semibold hover:bg-r25">Kenali pengurus</a></div>
+<Site title="HMT-ITB, Himpunan Mahasiswa Tambang ITB" hero>
+  <section class="pembuka" data-gulir>
+    <picture><source media="(max-width: 700px)" srcset="/media/hero-hp.webp" /><img src="/media/hero.webp" alt="" class="pembuka-foto" fetchpriority="high" /></picture>
+    <div class="pembuka-gelap" aria-hidden="true"></div>
+    <canvas id="bara" class="absolute inset-0 size-full" aria-hidden="true"></canvas>
+    <div class={`${wrap} pembuka-isi`}>
+      <h1 aria-label="Himpunan Mahasiswa Tambang ITB">{['Himpunan', 'Mahasiswa', 'Tambang ITB'].map((t, i) => <span class="baris-h1" aria-hidden="true"><span style={`--i:${i}`}>{t}{' '}</span></span>)}</h1>
+      <div class="pembuka-kaki"><p class="max-w-[38ch] text-lg leading-relaxed sm:text-xl">Tempat mahasiswa Teknik Pertambangan belajar, berhimpun, dan mengkaji isu tambang Indonesia.</p>
+        <div class="flex flex-wrap gap-3"><a href="#kabar" class="tombol terang">Lihat kabar terbaru</a><a href="#pengurus" class="tombol garis-luar">Kenali HMT</a></div></div>
     </div>
-    <Pit className="relative -mt-4 h-72 w-full scale-110 sm:h-96 lg:hidden" />
   </section>
 
-  <section class={`${wrap} py-16 lg:py-24`}><div class="mb-9 flex flex-wrap items-end justify-between gap-4"><h2 class="display text-[34px] sm:text-[44px]">Kabar terbaru</h2><a href="/kabar" class="link inline-flex min-h-11 items-center">Semua kabar</a></div><News client:load init={init} /></section>
+  <section class="manifesto" id="manifesto">
+    <div class="manifesto-lekat">
+      <div class="cahaya" aria-hidden="true"></div>
+      <img src="/media/kristal.webp" alt="" class="kristal" loading="lazy" decoding="async" />
+      <p class={`${wrap} manifesto-teks`} aria-label={manifesto.join(' ')}>{manifesto.map((k) => <span aria-hidden="true" class="kata">{k}{' '}</span>)}</p>
+    </div>
+  </section>
+
+  <section class="raksasa" data-gulir aria-hidden="true"><div class="raksasa-teks">TAMBANG</div><div class="raksasa-teks balik">INDONESIA</div></section>
+
+  <section id="kabar" class="scroll-mt-16 bg-wash"><div class={`${wrap} py-20 lg:py-28`}><div class="muncul mb-10 flex flex-wrap items-end justify-between gap-4"><h2 class="judul">Baru dari himpunan</h2><a href="/kabar" class="link inline-flex min-h-11 items-center text-lg">Semua kabar</a></div><News client:load init={init} /></div></section>
+
+  <section class="lapisan"><div class={`${wrap} pt-20 pb-24 lg:pt-28 lg:pb-32`}>
+    <h2 class="judul muncul max-w-[14ch] text-white">Empat bidang, satu himpunan</h2>
+    <div class="mt-12">{lapisan.map(([id, judul, isi, foto, warna], i) => <article class="lapis" style={`--i:${i};background:${warna}`}>
+      <div class="lapis-teks"><h3 class="display text-[34px] sm:text-[54px]">{judul}</h3><p class="mt-4 max-w-[40ch] text-lg text-white/90">{isi}</p>
+        <ul class="mt-8 flex flex-wrap gap-2">{s.divisions.filter((d) => d.bidang === id).map((d) => <li class="rounded-full bg-white/15 px-4 py-2 font-semibold">{d.name}</li>)}</ul></div>
+      <img src={foto} alt="" loading="lazy" decoding="async" class="lapis-foto" />
+    </article>)}</div>
+  </div></section>
 
   <Organogram />
 
-  <section class={`${wrap} py-16 lg:py-24`}><div class="mb-9 flex flex-wrap items-end justify-between gap-4"><h2 class="display max-w-[18ch] text-[34px] sm:text-[44px]">Pesan dari kakak‑kakak di lapangan</h2><a href="/alumni" class="link inline-flex min-h-11 items-center">Semua cerita alumni</a></div><AlumniList client:visible init={init} /></section>
+  <section class="kajian"><div class={`${wrap} py-20 lg:py-28`}><div class="muncul mb-12 grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-end"><h2 class="judul">Isu tambang, dibahas sampai dalam</h2><p class="max-w-[44ch] text-lg text-white/85">Divisi Kajian dan Propaganda menjelaskan isu pertambangan dengan bahasa yang bisa diikuti siapa saja.</p></div><Kajian client:visible init={init} />
+    <div class="muncul mt-20 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><div><h2 class="display text-[32px] sm:text-[44px]">Mineria, majalah tahunan kami</h2><p class="mt-5 max-w-[44ch] text-lg leading-relaxed text-white/85">Rangkuman kegiatan setahun, wawancara alumni, dan kajian pilihan, disusun oleh Biro Yudha Bumi.</p></div><Magazines client:visible init={init} /></div></div></section>
 
-  <section class="bg-navy text-white"><div class={`${wrap} grid gap-10 py-16 lg:grid-cols-[1fr_2fr] lg:py-24`}><div><h2 class="display text-[34px] sm:text-[44px]">Kajian tambang, dibuat mahasiswa</h2><p class="mt-5 max-w-[42ch] text-lg text-white/85">Divisi Kajian dan Propaganda menjelaskan isu pertambangan dengan bahasa yang bisa diikuti siapa saja.</p></div><Kajian client:visible init={init} /></div></section>
+  <section class="bg-sand50"><div class={`${wrap} py-20 lg:py-28`}><div class="muncul mb-10 flex flex-wrap items-end justify-between gap-4"><h2 class="judul max-w-[16ch]">Pesan dari yang sudah di lapangan</h2><a href="/alumni" class="link inline-flex min-h-11 items-center text-lg">Semua cerita alumni</a></div><AlumniList client:visible init={init} /></div></section>
 
-  <section class={`${wrap} py-16 lg:py-24`}><div class="mb-9 flex flex-wrap items-end justify-between gap-4"><h2 class="display text-[34px] sm:text-[44px]">Merchandise himpunan</h2><a href="/katalog" class="link inline-flex min-h-11 items-center">Lihat dan pesan</a></div><Catalog client:visible init={init} /></section>
+  <section class="bg-white"><div class={`${wrap} py-20 lg:py-28`}><div class="muncul mb-10 flex flex-wrap items-end justify-between gap-4"><h2 class="judul">Official merchandise</h2><a href="/katalog" class="link inline-flex min-h-11 items-center text-lg">Lihat dan pesan</a></div><Catalog client:visible init={init} /></div></section>
 
-  <section class="bg-r50"><div class={`${wrap} grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24`}><div><h2 class="display text-[34px] sm:text-[44px]">Hadir untuk warga sekitar</h2><p class="mt-5 max-w-[46ch] text-lg leading-relaxed">Tim Sosial Masyarakat menjalankan kunjungan belajar, pengabdian, dan penggalangan dana. Progresnya terbuka untuk semua orang.</p></div><Sosmas client:visible init={init} /></div></section>
+  <section class="warga"><div class={`${wrap} grid items-center gap-10 py-20 lg:grid-cols-2 lg:gap-16 lg:py-28`}><div class="muncul text-white"><h2 class="judul">Hadir untuk warga sekitar</h2><p class="mt-6 max-w-[46ch] text-lg leading-relaxed">Tim Sosial Masyarakat menjalankan kunjungan belajar, pengabdian, dan penggalangan dana. Progresnya terbuka untuk semua orang.</p><img src="/media/kelas.webp" alt="" loading="lazy" decoding="async" class="mt-9 aspect-[16/9] w-full rounded-[22px] object-cover" /></div><Sosmas client:visible init={init} /></div></section>
 
-  <section class="bg-sand50"><div class={`${wrap} grid items-center gap-10 py-16 lg:grid-cols-2 lg:py-24`}><div><h2 class="display text-[34px] sm:text-[44px]">Mineria, majalah tahunan kami</h2><p class="mt-5 max-w-[44ch] text-lg leading-relaxed">Rangkuman kegiatan setahun, wawancara alumni, dan kajian pilihan, disusun oleh Biro Yudha Bumi.</p></div><Magazines client:visible init={init} /></div></section>
+  <section class="penutup" data-gulir><img src="/media/helm.webp" alt="" loading="lazy" decoding="async" class="penutup-foto" /><div class={`${wrap} penutup-isi`}><h2 class="judul muncul max-w-[11ch]">Sudah jadi bagian dari HMT?</h2><p class="mt-5 max-w-[36ch] text-lg sm:text-xl">Jadwal, dokumen, presensi, dan event himpunan ada di satu tempat.</p><a href="/app" class="tombol terang mt-8">Buka dashboard</a></div></section>
 </Site>
+
+<script>
+  const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches, kepala = document.querySelector('.kepala')!;
+  const gulir = [...document.querySelectorAll<HTMLElement>('[data-gulir]')], lapis = [...document.querySelectorAll<HTMLElement>('.lapis')];
+  const manifesto = document.getElementById('manifesto')!, kata = [...manifesto.querySelectorAll('.kata')];
+  const jepit = (n: number) => Math.max(0, Math.min(1, n));
+  let antre = false;
+  function hitung() {
+    antre = false; const t = innerHeight; kepala.classList.toggle('padat', scrollY > t * 0.72);
+    if (tenang) return;
+    // --p: 0 saat bagian masuk dari bawah layar, 1 saat sudah keluar di atas.
+    for (const e of gulir) { const r = e.getBoundingClientRect(); if (r.bottom > -100 && r.top < t + 100) e.style.setProperty('--p', jepit((t - r.top) / (t + r.height)).toFixed(4)); }
+    const m = manifesto.getBoundingClientRect(), p = jepit(-m.top / (m.height - t)); manifesto.style.setProperty('--p', p.toFixed(4)); kata.forEach((k, i) => k.classList.toggle('nyala', p * 1.2 * kata.length > i - 3));
+    lapis.forEach((e, i) => { const n = lapis[i + 1]; if (n) e.style.setProperty('--tutup', jepit(1 - (n.getBoundingClientRect().top - e.getBoundingClientRect().top) / e.offsetHeight).toFixed(3)); });
+  }
+  const minta = () => { if (!antre) { antre = true; requestAnimationFrame(hitung); } };
+  addEventListener('scroll', minta, { passive: true }); addEventListener('resize', minta); hitung();
+
+  if (tenang) kata.forEach((k) => k.classList.add('nyala'));
+  else {
+    // Hanya yang masih di bawah layar yang disembunyikan, jadi tanpa JavaScript semuanya tetap terlihat.
+    const lihat = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove('tunggu'); lihat.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    document.querySelectorAll('.muncul').forEach((e) => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('tunggu'); lihat.observe(e); } });
+
+    // Bara yang naik dari dasar tambang. Berhenti saat hero tidak terlihat.
+    const c = document.getElementById('bara') as HTMLCanvasElement, g = c.getContext('2d')!, dpr = Math.min(2, devicePixelRatio); let w = 0, h = 0, jalan = 0;
+    const baru = (awal = false) => ({ x: (0.25 + Math.random() * 0.75) * w, y: awal ? Math.random() * h : h + 10, r: 0.6 + Math.random() * 1.9, v: 0.25 + Math.random() * 0.8, f: Math.random() * 6.3, c: ['#F7BC53', '#F0781C', '#FB6A4A'][(Math.random() * 3) | 0] });
+    let titik: ReturnType<typeof baru>[] = [];
+    const ukur = () => { w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; titik = Array.from({ length: Math.min(80, Math.round(w / 15)) }, () => baru(true)); };
+    const lukis = (t: number) => { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); titik.forEach((q, i) => { q.y -= q.v; q.x += Math.sin(t / 1400 + q.f) * 0.35; if (q.y < h * 0.12) titik[i] = baru(); g.globalAlpha = Math.min(1, (q.y / h - 0.12) * 2) * (0.55 + 0.45 * Math.sin(t / 260 + q.f)); g.fillStyle = q.c; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }); jalan = requestAnimationFrame(lukis); };
+    ukur(); new ResizeObserver(ukur).observe(c); new IntersectionObserver(([e]) => { cancelAnimationFrame(jalan); if (e.isIntersecting) jalan = requestAnimationFrame(lukis); }).observe(c);
+  }
+</script>
