@@ -3,10 +3,8 @@ import Site from '@/layouts/Site.astro';
 import { Pit } from '@/app/ui/Pit';
 import { AlumniList, Catalog, Kajian, Magazines, News, Sosmas, pick } from '@/site/live';
 import { seed } from '@/lib/seed';
-import { BIDANG } from '@/lib/permissions';
+import Organogram from '@/site/Organogram.astro';
 const s = seed(); const init = pick(s);
-const name = (role: string) => s.members.find((m) => m.id === s.assignments.find((a) => a.role === role)?.memberId)?.name;
-const kabid = (b: string) => s.members.find((m) => m.id === s.assignments.find((a) => a.role === 'kabid' && a.bidang === b)?.memberId)?.name;
 const wrap = 'mx-auto max-w-[1240px] px-4 sm:px-8';
 ---
 <Site title="HMT-ITB, Himpunan Mahasiswa Tambang ITB">
@@ -22,20 +20,15 @@ const wrap = 'mx-auto max-w-[1240px] px-4 sm:px-8';
 
   <section class={`${wrap} py-16 lg:py-24`}><div class="mb-9 flex flex-wrap items-end justify-between gap-4"><h2 class="display text-[34px] sm:text-[44px]">Kabar terbaru</h2><a href="/kabar" class="link inline-flex min-h-11 items-center">Semua kabar</a></div><News client:load init={init} /></section>
 
-  <section class="bg-navy text-white"><div class={`${wrap} grid gap-10 py-16 lg:grid-cols-[1fr_2fr] lg:py-24`}><div><h2 class="display text-[34px] sm:text-[44px]">Kajian tambang, dibuat mahasiswa</h2><p class="mt-5 max-w-[42ch] text-lg text-white/85">Divisi Kajian dan Propaganda menjelaskan isu pertambangan dengan bahasa yang bisa diikuti siapa saja.</p></div><Kajian client:visible init={init} /></div></section>
+  <Organogram />
 
   <section class={`${wrap} py-16 lg:py-24`}><div class="mb-9 flex flex-wrap items-end justify-between gap-4"><h2 class="display max-w-[18ch] text-[34px] sm:text-[44px]">Pesan dari kakak‑kakak di lapangan</h2><a href="/alumni" class="link inline-flex min-h-11 items-center">Semua cerita alumni</a></div><AlumniList client:visible init={init} /></section>
 
-  <section class="bg-r50"><div class={`${wrap} grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24`}><div><h2 class="display text-[34px] sm:text-[44px]">Hadir untuk warga sekitar</h2><p class="mt-5 max-w-[46ch] text-lg leading-relaxed">Tim Sosial Masyarakat menjalankan kunjungan belajar, pengabdian, dan penggalangan dana. Progresnya terbuka untuk semua orang.</p></div><Sosmas client:visible init={init} /></div></section>
+  <section class="bg-navy text-white"><div class={`${wrap} grid gap-10 py-16 lg:grid-cols-[1fr_2fr] lg:py-24`}><div><h2 class="display text-[34px] sm:text-[44px]">Kajian tambang, dibuat mahasiswa</h2><p class="mt-5 max-w-[42ch] text-lg text-white/85">Divisi Kajian dan Propaganda menjelaskan isu pertambangan dengan bahasa yang bisa diikuti siapa saja.</p></div><Kajian client:visible init={init} /></div></section>
 
   <section class={`${wrap} py-16 lg:py-24`}><div class="mb-9 flex flex-wrap items-end justify-between gap-4"><h2 class="display text-[34px] sm:text-[44px]">Merchandise himpunan</h2><a href="/katalog" class="link inline-flex min-h-11 items-center">Lihat dan pesan</a></div><Catalog client:visible init={init} /></section>
 
-  <section id="pengurus" class="scroll-mt-20 border-t border-line bg-white"><div class={`${wrap} py-16 lg:py-24`}>
-    <h2 class="display text-[34px] sm:text-[44px]">Pengurus</h2>
-    <div class="mt-8 grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-16">
-      <div class="self-start rounded-[22px] bg-r600 p-7 text-white"><p class="text-white/85">Ketua HMT-ITB</p><p class="display mt-2 text-[28px]">{name('kahim')}</p><p class="mt-4 text-sm text-white/80">Nama contoh. Daftar pengurus resmi menyusul dari HMT.</p></div>
-      <dl class="divide-y divide-line border-y border-line">{BIDANG.map((b) => <div class="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[240px_1fr]"><dt><span class="head block text-lg">{b.name}</span>{kabid(b.id) && <span class="text-sm text-mute">{kabid(b.id)}</span>}</dt><dd>{s.divisions.filter((d) => d.bidang === b.id).map((d) => d.full).join(', ')}</dd></div>)}</dl>
-    </div></div></section>
+  <section class="bg-r50"><div class={`${wrap} grid items-center gap-10 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24`}><div><h2 class="display text-[34px] sm:text-[44px]">Hadir untuk warga sekitar</h2><p class="mt-5 max-w-[46ch] text-lg leading-relaxed">Tim Sosial Masyarakat menjalankan kunjungan belajar, pengabdian, dan penggalangan dana. Progresnya terbuka untuk semua orang.</p></div><Sosmas client:visible init={init} /></div></section>
 
   <section class="bg-sand50"><div class={`${wrap} grid items-center gap-10 py-16 lg:grid-cols-2 lg:py-24`}><div><h2 class="display text-[34px] sm:text-[44px]">Mineria, majalah tahunan kami</h2><p class="mt-5 max-w-[44ch] text-lg leading-relaxed">Rangkuman kegiatan setahun, wawancara alumni, dan kajian pilihan, disusun oleh Biro Yudha Bumi.</p></div><Magazines client:visible init={init} /></div></section>
 </Site>

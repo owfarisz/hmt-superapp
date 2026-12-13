@@ -1,0 +1,137 @@
+---
+import Orang from './Orang.astro';
+import { DEPARTEMEN, KABINET, KETUA, PIMPINAN, TIM } from '@/lib/pengurus';
+---
+<section id="pengurus" class="relative scroll-mt-16 overflow-hidden bg-r600 text-white">
+  <div class="bara" aria-hidden="true"></div>
+  <div class="relative mx-auto max-w-[1400px] px-4 py-16 sm:px-8 lg:py-24">
+    <div class="mx-auto max-w-[1176px]"><h2 class="display text-[34px] sm:text-[44px]">Kabinet {KABINET.nama}</h2><p class="mt-3 max-w-[46ch] text-lg text-r50">Pengurus HMT-ITB periode {KABINET.periode}.</p></div>
+
+    <div class="bagan" id="bagan">
+      <svg class="garis" aria-hidden="true"></svg>
+      <div class="flex justify-center"><Orang p={KETUA} ukuran="ketua" /></div>
+
+      <div class="baris pimpinan">{PIMPINAN.map((p) => <div class={`kelompok k-${p.id}`}><Orang p={p} induk="kahim" />{p.anak && <div class="anak" style={`--n:${p.anak.length}`}>{p.anak.map((a) => <Orang p={a} induk={p.id} ukuran="kecil" />)}</div>}</div>)}</div>
+
+      <div class="baris departemen">{DEPARTEMEN.map((p) => <div class="kelompok"><Orang p={p} induk="kahim" /><div class="anak" style={`--n:${p.anak!.length}`}>{p.anak!.map((a) => <Orang p={a} induk={p.id} ukuran="kecil" />)}</div></div>)}</div>
+
+      <div class="baris tim">{TIM.map((p) => <div class="kelompok"><Orang p={p} induk="kahim" jenis="koordinasi" /></div>)}</div>
+    </div>
+
+    <ul class="legenda"><li><svg width="44" height="4" aria-hidden="true"><path d="M0 2H44" /></svg>Garis komando</li><li><svg width="44" height="4" aria-hidden="true"><path d="M0 2H44" stroke-dasharray="7 6" /></svg>Garis koordinasi</li></ul>
+  </div>
+</section>
+
+<style is:global>
+  .bara { position: absolute; left: 50%; top: 50%; width: min(1500px, 190vw); aspect-ratio: 628 / 480; translate: -50% -50%; background: radial-gradient(circle, #B5101A 42%, transparent 46%) 0 0 / 15px 15px; -webkit-mask: url(/pengurus/bara.webp) center / contain no-repeat; mask: url(/pengurus/bara.webp) center / contain no-repeat; }
+
+  .bagan { position: relative; margin-top: 2.5rem; }
+  .garis { display: none; }
+  .legenda { display: none; }
+
+  .orang { position: relative; transition: opacity .25s; }
+  .bingkai { position: relative; display: block; flex: none; aspect-ratio: 1; border-radius: var(--r); background: var(--color-r100); transition: background-color .25s, box-shadow .35s, translate .35s var(--ease-out-quart); --r: 20px; }
+  .potong { position: absolute; inset: 0; clip-path: inset(0 0 0 0 round var(--r)); transition: clip-path .3s; }
+  .potong img { position: absolute; bottom: 0; left: 50%; height: 93%; width: auto; max-width: none; translate: -50% 0; transform-origin: 50% 100%; transition: scale .45s cubic-bezier(.3, 1.5, .5, 1), translate .7s var(--ease-out-quart); }
+  .ketua .potong img { height: 117%; }
+  .teks { display: block; }
+  .jabatan { display: block; font-weight: 680; font-stretch: 106%; line-height: 1.2; }
+  .nama { display: block; text-wrap: balance; color: var(--color-r50); line-height: 1.3; margin-top: 3px; }
+  .kecil { font-size: 12.5px; }
+  .kecil .bingkai { --r: 15px; }
+
+  /* timbul: orangnya keluar dari bingkai */
+  .orang.naik { z-index: 5; }
+  .orang.naik .bingkai { background: var(--color-yellow); translate: 0 -4px; box-shadow: 0 18px 30px -10px rgb(40 0 4 / .65); }
+  .orang.naik .potong { clip-path: inset(-60% 0 0 0 round 0 0 var(--r) var(--r)); }
+  .orang.naik .potong img { scale: 1.3; }
+  .orang.jalur .bingkai { background: var(--color-yellow50); }
+  .bagan.pilih .orang:not(.naik, .jalur) { opacity: .42; }
+
+  /* muncul dari bawah bingkai saat bagian ini pertama terlihat */
+  .bagan.siap:not(.masuk) .potong img { translate: -50% 101%; }
+  .bagan.masuk .pimpinan .potong img { transition-delay: 0s, .12s; }
+  .bagan.masuk .departemen .potong img { transition-delay: 0s, .26s; }
+  .bagan.masuk .tim .potong img { transition-delay: 0s, .4s; }
+
+  /* HP dan tablet: per kelompok */
+  .ketua { width: 210px; text-align: center; }
+  .ketua .bingkai { --r: 26px; }
+  .ketua .teks { margin-top: 14px; font-size: 17px; }
+  .baris { display: grid; gap: 0 3rem; }
+  .kelompok { border-top: 1px solid rgb(252 146 114 / .35); padding: 2rem 0; }
+  .besar { display: flex; align-items: flex-end; gap: 16px; font-size: 16px; }
+  .besar .bingkai { width: 124px; }
+  .besar .teks { padding-bottom: 6px; }
+  .anak { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 12px; margin-top: 26px; }
+  .anak[style*='4'], .anak[style*='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kecil .bingkai { width: 84px; }
+  .kecil .teks { margin-top: 8px; }
+  .pimpinan { margin-top: 2.75rem; }
+  @media (min-width: 760px) { .baris { grid-template-columns: 1fr 1fr; } .anak[style*='4'] { grid-template-columns: repeat(4, minmax(0, 1fr)); } .anak[style*='2'] { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tim { grid-template-columns: repeat(3, 1fr); } .tim .besar { display: block; } .tim .teks { margin-top: 10px; } }
+
+  /* Layar lebar: pohon penuh dengan garis */
+  @media (min-width: 1180px) {
+    .bagan { margin-top: 1rem; }
+    .garis { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .garis path, .legenda path { fill: none; stroke: var(--color-r200); stroke-width: 1.75; }
+    .garis path { opacity: .75; transition: opacity .25s; }
+    .garis path[data-putus] { stroke-dasharray: 7 6; }
+    .bagan.pilih .garis path { opacity: .25; }
+    .bagan.pilih .garis path.nyala { opacity: 1; stroke: var(--color-yellow); stroke-width: 3; }
+    .kelompok { border: 0; padding: 0; }
+    .baris { gap: 0 20px; }
+    .orang { display: block; text-align: center; }
+    .bingkai, .kecil .bingkai, .besar .bingkai { margin-inline: auto; }
+    .ketua { width: 260px; } .ketua .bingkai { width: 212px; }
+    .besar .bingkai { width: 148px; } .besar .teks, .tim .teks { margin: 12px auto 0; padding: 0; max-width: 230px; font-size: 15.5px; }
+    .kecil .bingkai { width: 78px; } .kecil .teks { margin-top: 9px; }
+    .anak, .anak[style*='4'], .anak[style*='2'] { margin-top: 52px; display: flex; justify-content: center; gap: 8px; }
+    .anak > * { width: 100%; max-width: 106px; }
+    .pimpinan { grid-template-columns: 5fr 2fr 3fr 2fr; margin-top: 52px; }
+    .k-sekjen { grid-column: 1; } .k-yb { grid-column: 3; } .k-senator { grid-column: 4; }
+    .departemen { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 72px; gap: 0 28px; }
+    .tim { grid-template-columns: repeat(3, 240px); justify-content: center; margin-top: 76px; }
+    .legenda { display: flex; justify-content: center; gap: 2.5rem; margin-top: 3.5rem; font-size: 14px; color: var(--color-r50); } .legenda li { display: flex; align-items: center; gap: 12px; }
+  }
+  @media (min-width: 1320px) { .kecil .bingkai { width: 88px; } .besar .bingkai { width: 164px; } }
+</style>
+
+<script>
+  const bagan = document.getElementById('bagan')!, svg = bagan.querySelector('svg')!;
+  const orang = [...bagan.querySelectorAll<HTMLElement>('.orang')], oleh = new Map(orang.map((o) => [o.dataset.id!, o])), garis = new Map<string, SVGPathElement>();
+  const kotak = (e: Element) => { const a = e.getBoundingClientRect(), b = bagan.getBoundingClientRect(); return { l: a.left - b.left, r: a.right - b.left, t: a.top - b.top, b: a.bottom - b.top, x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2 }; };
+
+  function gambar() {
+    if (getComputedStyle(svg).display === 'none') return;
+    for (const o of orang) {
+      const induk = oleh.get(o.dataset.induk ?? ''); if (!induk) continue;
+      let p = garis.get(o.dataset.id!); if (!p) { p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); if (o.dataset.jenis !== 'komando') p.dataset.putus = ''; garis.set(o.dataset.id!, p); svg.append(p); }
+      const anak = kotak(o.querySelector('.bingkai')!);
+      if (o.dataset.jenis === 'samping') { const s = kotak(induk.querySelector('.bingkai')!); p.setAttribute('d', `M${s.r + 4} ${s.y}H${anak.l - 4}`); continue; }
+      const a = kotak(induk.querySelector('.teks')!), bus = anak.t - 26, dx = anak.x - a.x, r = Math.min(12, Math.abs(dx) / 2), s = Math.sign(dx);
+      p.setAttribute('d', Math.abs(dx) < 1.5 ? `M${a.x} ${a.b + 8}V${anak.t - 6}` : `M${a.x} ${a.b + 8}V${bus - r}Q${a.x} ${bus} ${a.x + s * r} ${bus}H${anak.x - s * r}Q${anak.x} ${bus} ${anak.x} ${bus + r}V${anak.t - 6}`);
+    }
+  }
+  // Garis putus-putus digambar dulu supaya garis komando menutupnya di jalur yang sama.
+  orang.sort((a, b) => Number(a.dataset.jenis === 'komando') - Number(b.dataset.jenis === 'komando'));
+
+  function pilih(o: HTMLElement | null) {
+    orang.forEach((x) => x.classList.remove('naik', 'jalur')); garis.forEach((p) => p.classList.remove('nyala')); bagan.classList.toggle('pilih', !!o); if (!o) return;
+    o.classList.add('naik');
+    for (let x: HTMLElement | undefined = o; x; x = oleh.get(x.dataset.induk ?? '')) { if (x !== o) x.classList.add('jalur'); const p = garis.get(x.dataset.id!); if (p) { p.classList.add('nyala'); svg.append(p); } }
+  }
+  if (matchMedia('(hover: hover)').matches) orang.forEach((o) => { o.addEventListener('pointerenter', () => pilih(o)); o.addEventListener('pointerleave', () => pilih(null)); });
+  else {
+    // Layar sentuh tidak punya hover: pimpinan timbul sendiri saat lewat di tengah layar, yang lain saat diketuk.
+    const tengah = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('naik', e.isIntersecting)), { rootMargin: '-32% 0px -38% 0px' });
+    orang.filter((o) => !o.classList.contains('kecil')).forEach((o) => tengah.observe(o));
+    orang.filter((o) => o.classList.contains('kecil')).forEach((o) => o.addEventListener('click', () => { const buka = !o.classList.contains('naik'); orang.forEach((x) => x.classList.contains('kecil') && x.classList.remove('naik')); o.classList.toggle('naik', buka); }));
+  }
+
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && bagan.getBoundingClientRect().top > innerHeight) {
+    bagan.classList.add('siap');
+    const lihat = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { bagan.classList.add('masuk'); lihat.disconnect(); } }, { rootMargin: '0px 0px -18% 0px' }); lihat.observe(bagan);
+  }
+  new ResizeObserver(gambar).observe(bagan); document.fonts?.ready.then(gambar);
+</script>

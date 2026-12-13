@@ -1,0 +1,9 @@
+---
+import type { Pengurus } from '@/lib/pengurus';
+interface Props { p: Pengurus; induk?: string; jenis?: 'komando' | 'koordinasi'; ukuran?: 'ketua' | 'besar' | 'kecil' }
+const { p, induk, jenis = 'komando', ukuran = 'besar' } = Astro.props;
+---
+<div class={`orang ${ukuran}`} data-id={p.id} data-induk={p.samping ?? induk} data-jenis={p.samping ? 'samping' : jenis}>
+  <span class="bingkai"><span class="potong"><img src={`/pengurus/${p.id}.webp`} alt={`Foto ${p.nama}`} loading="lazy" decoding="async" /></span></span>
+  <span class="teks"><span class="jabatan">{p.jabatan}</span><span class="nama">{p.nama}</span></span>
+</div>
