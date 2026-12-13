@@ -4,6 +4,8 @@ import { kelasFromNim, photoVerdict, quorum, safeUrl, valuesFor, windowState } f
 import { currentVersion, divName, docStage, isFor, memberOf, nameOf, readers, receiptOf, recordOf, required, sessionStats, versionById, youngest, scoreRows } from './selectors';
 import { DAY, dateKey, fmtDateTime, monthKey, nowIso } from './time';
 import { UserError } from './store';
+import { kosinus, putusan } from './wajah';
+import type { IcsItem } from './ics';
 
 const uid = () => crypto.randomUUID().slice(0, 12);
 const need = (ok: unknown, msg = 'Akunmu tidak punya izin untuk melakukan ini.') => { if (!ok) throw new UserError(msg); };
@@ -22,6 +24,13 @@ export function savePersonal(s: State, a: Id, x: { id?: Id; title: string; start
   if (old) { need(old.memberId === a); Object.assign(old, { title, start: x.start, end: x.end, location: x.location.trim() }); } else s.personal.push({ id: uid(), memberId: a, title, start: x.start, end: x.end, location: x.location.trim() });
 }
 export function deletePersonal(s: State, a: Id, id: Id) { const p = find(s.personal, id, 'Jadwal'); need(p.memberId === a); s.personal = s.personal.filter((q) => q.id !== id); }
+/** Salinan Google Calendar diganti seluruhnya setiap kali berkas baru diunggah, jadi tidak ada jadwal ganda. */
+export function importGcal(s: State, a: Id, items: IcsItem[]) {
+  need(items.length, 'Tidak ada jadwal di rentang ini.'); need(items.length <= 1500, 'Jadwalnya terlalu banyak. Pilih kalender yang lebih kecil.');
+  s.personal = [...s.personal.filter((p) => !(p.memberId === a && p.gcal)), ...items.map((x) => ({ id: uid(), memberId: a, title: x.title.slice(0, 120), start: x.start, end: x.end, location: x.location.slice(0, 120), gcal: x.uid, ...(x.allDay ? { allDay: true } : {}) }))];
+  s.gcal[a] = { at: nowIso(), jumlah: items.length };
+}
+export function clearGcal(s: State, a: Id) { s.personal = s.personal.filter((p) => !(p.memberId === a && p.gcal)); delete s.gcal[a]; }
 export function saveTodo(s: State, a: Id, x: { id?: Id; title: string; due?: string }) {
   const title = text(x.title, 'Tugas', 160); const old = s.todos.find((t) => t.id === x.id);
   if (old) { need(old.memberId === a); old.title = title; old.due = x.due; } else s.todos.push({ id: uid(), memberId: a, title, due: x.due });
@@ -86,15 +95,16 @@ export function openSession(s: State, a: Id, eventId: Id, x: Pick<Session, 'phot
 }
 export function closeSession(s: State, a: Id, id: Id) { perm(s, a, 'attendance.open'); const x = find(s.sessions, id, 'Sesi'); need(!x.closedAt, 'Sesi sudah ditutup.'); x.closedAt = nowIso(); const e = find(s.events, x.eventId, 'Agenda'); log(s, a, 'Menutup presensi', e.title, { after: `${sessionStats(s, id).hadir} hadir` }); }
 const consentFor = (s: State, id: Id) => s.consents.find((c) => c.memberId === id && c.purpose === 'wajah' && !c.withdrawnAt);
-export function checkIn(s: State, a: Id, sessionId: Id, x: { code?: string; photo?: string; face?: FaceOutcome; distance?: number; accuracy?: number } = {}) {
+export function checkIn(s: State, a: Id, sessionId: Id, x: { code?: string; photo?: string; /** Pola dari video presensi. */ pola?: number[]; /** Hanya untuk akun contoh tanpa pola. */ face?: FaceOutcome; distance?: number; accuracy?: number } = {}) {
   const ses = find(s.sessions, sessionId, 'Sesi presensi'), e = find(s.events, ses.eventId, 'Agenda');
   need(!ses.closedAt, 'Presensi sudah ditutup.'); need(isFor(s, e, a), 'Agenda ini bukan untukmu.'); need(!recordOf(s, sessionId, a), 'Kamu sudah mengisi presensi.');
   if (ses.code) need(x.code?.trim().toUpperCase() === ses.code, 'Kode di lokasi tidak cocok.');
   const base = { id: uid(), sessionId, memberId: a, at: nowIso(), corrections: [] };
   if (!ses.photoRequired) { s.records.push({ ...base, status: 'hadir', method: 'tombol' }); return 'hadir' as AttStatus; }
-  need(consentFor(s, a) && s.faces.some((f) => f.memberId === a), 'Daftarkan wajahmu dulu, atau presensi lewat petugas.'); need(x.photo && x.face, 'Ambil foto dulu.');
-  const v = photoVerdict(x.face!, x.distance, x.accuracy, ses.geo);
-  s.records.push({ ...base, status: v.status, method: 'foto', photo: x.photo, face: x.face, distance: x.distance, accuracy: x.accuracy, note: v.reason, photoUntil: new Date(Date.now() + s.settings.photoDays * DAY).toISOString() });
+  const daftar = s.faces.find((f) => f.memberId === a); need(consentFor(s, a) && daftar, 'Daftarkan wajahmu di Profil dulu, atau presensi lewat petugas.');
+  const skor = daftar!.pola && x.pola ? Math.round(kosinus(daftar!.pola, x.pola) * 1000) / 1000 : undefined, face = daftar!.pola ? skor !== undefined && putusan(skor) : x.face; need(x.photo && face, 'Rekam wajahmu dulu.');
+  const v = photoVerdict(face as FaceOutcome, x.distance, x.accuracy, ses.geo);
+  s.records.push({ ...base, status: v.status, method: 'foto', photo: x.photo, face: face as FaceOutcome, skor, distance: x.distance, accuracy: x.accuracy, note: v.reason, photoUntil: new Date(Date.now() + s.settings.photoDays * DAY).toISOString() });
   return v.status;
 }
 export function setAttendance(s: State, a: Id, sessionId: Id, memberId: Id, to: AttStatus, reason: string) {
@@ -106,7 +116,7 @@ export function setAttendance(s: State, a: Id, sessionId: Id, memberId: Id, to: 
 }
 export function viewPhoto(s: State, a: Id, recordId: Id) { const r = find(s.records, recordId, 'Presensi'); need(canSeePhoto(s, a, r.memberId)); if (r.memberId !== a) log(s, a, 'Membuka foto presensi', nameOf(s, r.memberId)); }
 export function giveConsent(s: State, a: Id, purpose: 'wajah' | 'privasi', version = '1.0') { if (!s.consents.some((c) => c.memberId === a && c.purpose === purpose && !c.withdrawnAt)) s.consents.push({ id: uid(), memberId: a, purpose, version, givenAt: nowIso() }); }
-export function enrollFace(s: State, a: Id, shots: number) { need(consentFor(s, a), 'Setujui penggunaan data wajah dulu.'); need(shots >= 3, 'Perlu tiga foto.'); s.faces = [...s.faces.filter((f) => f.memberId !== a), { memberId: a, enrolledAt: nowIso(), shots }]; log(s, a, 'Mendaftarkan wajah', nameOf(s, a)); }
+export function enrollFace(s: State, a: Id, pola?: number[]) { need(consentFor(s, a), 'Setujui penggunaan data wajah dulu.'); need(!pola || (pola.length === 128 && pola.every(Number.isFinite)), 'Pola wajah tidak terbaca. Ulangi videonya.'); s.faces = [...s.faces.filter((f) => f.memberId !== a), { memberId: a, enrolledAt: nowIso(), pola }]; log(s, a, 'Mendaftarkan wajah', nameOf(s, a)); }
 export function withdrawFace(s: State, a: Id) { const c = consentFor(s, a); if (c) c.withdrawnAt = nowIso(); s.faces = s.faces.filter((f) => f.memberId !== a); s.records.forEach((r) => { if (r.memberId === a) { delete r.photo; delete r.photoUntil; } }); log(s, a, 'Menarik persetujuan dan menghapus data wajah', nameOf(s, a)); }
 /** Meniru lifecycle R2: foto yang melewati masa simpan dihapus saat aplikasi dibuka. */
 export function purgePhotos(s: State) { const now = nowIso(); s.records.forEach((r) => { if (r.photoUntil && r.photoUntil < now) { delete r.photo; delete r.photoUntil; } }); }

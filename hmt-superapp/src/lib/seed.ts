@@ -3,7 +3,7 @@ import { DAY, MIN, addDays, addMonths, at, dateKey, monday, monthKey, weekday, f
 import { kelasFromNim, quorum, valuesFor } from './rules';
 import { FORUM_DOC, GDK_V1, GDK_V2, SOP_DOC, VALUES_DOC } from './seed-text';
 
-export const VERSION = 1;
+export const VERSION = 2;
 const rng = (a: number) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 // Nama karangan. Tidak diambil dari daftar anggota atau organogram.
@@ -292,7 +292,7 @@ export function seed(now = new Date()): State {
     version: VERSION, seededOn: t, members, divisions, assignments,
     periods: [{ id: 'p26', name: 'Periode 2026', active: false }, { id: 'p27', name: 'Periode 2027', active: true }],
     events, personal, todos, taskDone: [], confirmations, leaves, sessions, records,
-    consents: [{ id: id('cs'), memberId: 'm1', purpose: 'wajah', version: '1.0', givenAt: d(-9, '10:00') }], faces: [{ memberId: 'm1', enrolledAt: d(-9, '10:02'), shots: 3 }],
+    consents: [{ id: id('cs'), memberId: 'm1', purpose: 'wajah', version: '1.0', givenAt: d(-9, '10:00') }], faces: [{ memberId: 'm1', enrolledAt: d(-9, '10:02') }], gcal: {},
     docs, receipts, comments, kopriks, ratifications, opinions, adjustments: [],
     objections: [{ id: id('ob'), memberId: crowd[6].id, eventId: events.find((e) => e.title === 'Temu angkatan')!.id, metric: 'hadir', message: 'Saya hadir dan duduk dekat pintu, tetapi tercatat tidak hadir.', at: d(-1, '13:00'), status: 'menunggu' }],
     values, cards, requests, posts, postComments, rsvps, courses, tutorials,

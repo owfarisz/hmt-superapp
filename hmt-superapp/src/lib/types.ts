@@ -37,7 +37,7 @@ export interface HEvent {
   weekly?: { until: string; exceptions: RecurException[] };
 }
 export interface Geo { label: string; lat: number; lng: number; radius: number }
-export interface PersonalEvent { id: Id; memberId: Id; title: string; start: string; end: string; location: string }
+export interface PersonalEvent { id: Id; memberId: Id; title: string; start: string; end: string; location: string; /** Penanda bahwa jadwal ini disalin dari Google Calendar. */ gcal?: string; allDay?: boolean }
 export interface Todo { id: Id; memberId: Id; title: string; due?: string; doneAt?: string }
 
 export interface Confirmation { id: Id; eventId: Id; memberId: Id; answer: 'hadir' | 'izin'; at: string }
@@ -52,12 +52,12 @@ export interface Session {
 export type AttStatus = 'hadir' | 'ditinjau' | 'ditolak';
 export interface AttRecord {
   id: Id; sessionId: Id; memberId: Id; status: AttStatus; method: 'tombol' | 'foto' | 'manual'; at: string;
-  distance?: number; accuracy?: number; face?: FaceOutcome; photo?: string; photoUntil?: string; note?: string;
+  distance?: number; accuracy?: number; face?: FaceOutcome; /** Kemiripan kosinus dengan pola terdaftar. */ skor?: number; photo?: string; photoUntil?: string; note?: string;
   corrections: { from: AttStatus | 'kosong'; to: AttStatus; by: Id; at: string; reason: string }[];
 }
 export type FaceOutcome = 'cocok' | 'ragu' | 'tidak';
 export interface Consent { id: Id; memberId: Id; purpose: 'wajah' | 'privasi'; version: string; givenAt: string; withdrawnAt?: string }
-export interface FaceTemplate { memberId: Id; enrolledAt: string; shots: number }
+export interface FaceTemplate { memberId: Id; enrolledAt: string; /** Pola wajah 128 angka (SFace). Kosong untuk wajah contoh. */ pola?: number[] }
 
 export interface DocVersion {
   id: Id; no: number; pages: string[][]; fileName: string; publishedAt: string; changeNote: string;
@@ -148,6 +148,7 @@ export interface State {
   members: Member[]; divisions: Division[]; periods: Period[]; assignments: RoleAssignment[];
   events: HEvent[]; personal: PersonalEvent[]; todos: Todo[]; taskDone: { eventId: Id; memberId: Id; at: string }[];
   confirmations: Confirmation[]; leaves: Leave[]; sessions: Session[]; records: AttRecord[];
+  gcal: Record<Id, { at: string; jumlah: number }>;
   consents: Consent[]; faces: FaceTemplate[];
   docs: Doc[]; receipts: Receipt[]; comments: Comment[]; kopriks: Koprik[]; ratifications: Ratification[];
   opinions: Opinion[]; adjustments: Adjustment[]; objections: Objection[]; values: ValueScore[];

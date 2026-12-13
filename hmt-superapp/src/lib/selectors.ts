@@ -13,7 +13,7 @@ export const youngest = (s: State) => Math.max(...s.members.map((m) => m.angkata
 export const required = (s: State, e: HEvent): Member[] => active(s).filter((m) => targets(e.target, m, divisionsOf(s, m.id)));
 export const isFor = (s: State, e: HEvent, id: Id) => { const m = memberOf(s, id); return !!m && targets(e.target, m, divisionsOf(s, id)); };
 
-export interface AgendaItem { key: string; source: 'himpunan' | 'kuliah' | 'pribadi' | 'ujian'; title: string; start: string; end: string; location: string; note?: string; cancelled?: boolean; eventId?: Id; personalId?: Id }
+export interface AgendaItem { key: string; source: 'himpunan' | 'kuliah' | 'pribadi' | 'ujian'; title: string; start: string; end: string; location: string; note?: string; cancelled?: boolean; eventId?: Id; personalId?: Id; allDay?: boolean; gcal?: boolean }
 /** Gabungan jadwal himpunan, kuliah, dan pribadi, urut jam. Tugas tampil di to-do. */
 export function agenda(s: State, memberId: Id, from: string, to: string): AgendaItem[] {
   const occ: Occurrence[] = s.events.filter((e) => e.source !== 'tugas' && isFor(s, e, memberId)).flatMap((e) => occurrences(e, from, to));
@@ -22,8 +22,8 @@ export function agenda(s: State, memberId: Id, from: string, to: string): Agenda
     note: o.cancelled ? `Libur${o.note ? `: ${o.note}` : ''}` : o.moved ? `Pindah jam${o.note ? `: ${o.note}` : ''}` : o.event.source === 'kuliah' && o.event.description ? o.event.description : undefined, eventId: o.event.id,
   }));
   const own = s.personal.filter((p) => p.memberId === memberId && dateKey(p.start) >= from && dateKey(p.start) <= to)
-    .map((p): AgendaItem => ({ key: p.id, source: 'pribadi', title: p.title, start: p.start, end: p.end, location: p.location, personalId: p.id }));
-  return [...shared, ...own].sort((a, b) => a.start.localeCompare(b.start));
+    .map((p): AgendaItem => ({ key: p.id, source: 'pribadi', title: p.title, start: p.start, end: p.end, location: p.location, personalId: p.id, allDay: p.allDay, gcal: !!p.gcal }));
+  return [...shared, ...own].sort((a, b) => Number(!!b.allDay) - Number(!!a.allDay) || a.start.localeCompare(b.start));
 }
 
 export interface TodoItem { id: Id; title: string; due?: string; done: boolean; from: 'pribadi' | 'kesra'; note?: string }
