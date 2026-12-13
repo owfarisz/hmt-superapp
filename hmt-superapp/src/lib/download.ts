@@ -1,0 +1,3 @@
+/** CSV dengan BOM agar Excel membaca huruf dengan benar. Sel yang mirip rumus diberi petik. */
+export const csv = (rows: (string | number)[][]) => '﻿' + rows.map((r) => r.map((c) => { let t = String(c); if (/^[=+\-@\t\r]/.test(t) && typeof c !== 'number') t = `'${t}`; return /[",\n;]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }).join(',')).join('\r\n');
+export function download(name: string, text: string, type = 'text/csv;charset=utf-8') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }

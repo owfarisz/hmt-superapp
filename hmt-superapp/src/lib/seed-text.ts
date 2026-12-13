@@ -1,0 +1,24 @@
+/** Isi dokumen contoh. Semuanya karangan untuk prototipe, bukan dokumen resmi HMT. */
+export const GDK_V1: string[][] = [
+  ['Grand Design Kaderisasi 2027', 'Bab 1. Latar belakang', 'Kaderisasi adalah proses menyiapkan anggota untuk menjalankan himpunan pada periode berikutnya.', 'Dokumen ini menjadi acuan bersama bagi panitia, pengurus, dan seluruh anggota.', 'Setiap kegiatan kaderisasi wajib menjaga keselamatan, kesehatan, dan waktu kuliah peserta.', 'Bab 2. Tujuan', 'Peserta mengenal sejarah, struktur, dan budaya kerja himpunan.', 'Peserta mampu bekerja dalam kelompok dan menyampaikan pendapat di forum.', 'Peserta memahami dasar etika profesi pertambangan.'],
+  ['Bab 3. Tahapan', 'Tahap pertama adalah pengenalan, berlangsung selama tiga minggu.', 'Tahap kedua adalah pembekalan, berlangsung selama lima minggu.', 'Tahap ketiga adalah proyek angkatan, dikerjakan selama satu bulan.', 'Kegiatan malam selesai paling lambat pukul 22.00.', 'Panitia menyediakan jalur komunikasi untuk peserta yang berhalangan hadir.', 'Bab 4. Peran panitia', 'Ketua pelaksana bertanggung jawab kepada Kadiv PAB.', 'Setiap kelompok didampingi dua mentor dari angkatan yang berbeda.'],
+  ['Bab 5. Penilaian', 'Penilaian memakai tiga unsur: kehadiran, keterlibatan, dan hasil proyek.', 'Nilai hanya dibuka kepada peserta yang bersangkutan.', 'Peserta dapat mengajukan keberatan dalam tujuh hari.', 'Bab 6. Evaluasi', 'Evaluasi dilakukan setelah setiap tahap berakhir.', 'Hasil evaluasi dipublikasikan sebagai ringkasan, tanpa menyebut nama peserta.', 'Perubahan atas dokumen ini harus melalui koprik dan pengesahan.'],
+];
+export const GDK_V2: string[][] = [
+  GDK_V1[0],
+  ['Bab 3. Tahapan', 'Tahap pertama adalah pengenalan, berlangsung selama tiga minggu.', 'Tahap kedua adalah pembekalan, berlangsung selama empat minggu.', 'Tahap ketiga adalah proyek angkatan, dikerjakan selama enam minggu.', 'Kegiatan malam selesai paling lambat pukul 21.00.', 'Panitia menyediakan jalur komunikasi untuk peserta yang berhalangan hadir.', 'Kegiatan diliburkan selama satu minggu sebelum ujian tengah semester.', 'Bab 4. Peran panitia', 'Ketua pelaksana bertanggung jawab kepada Kadiv PAB.', 'Setiap kelompok didampingi dua mentor dari angkatan yang berbeda.', 'Mentor mengikuti pembekalan pertolongan pertama sebelum tahap pertama dimulai.'],
+  GDK_V1[2],
+  ['Bab 7. Anggaran', 'Anggaran disusun per tahap dan dilaporkan kepada Bendahara setiap akhir bulan.', 'Peserta tidak dipungut biaya untuk kegiatan wajib.', 'Bab 8. Penutup', 'Dokumen ini berlaku sejak disahkan dalam agenda kuorum.', 'Hal yang belum diatur diputuskan bersama oleh PAB dan pimpinan himpunan.'],
+];
+export const VALUES_DOC: string[][] = [
+  ['Penanaman Nilai Profil Alumni Ideal', 'Bagian 1. Mengapa nilai perlu dirumuskan', 'Nilai yang sama membantu anggota mengambil keputusan ketika aturan belum lengkap.', 'Dokumen ini menjelaskan nilai yang ditumbuhkan pada tiap angkatan.', 'Nilai bersifat akumulatif: nilai tahun sebelumnya tetap dijaga.', 'Bagian 2. Jumlah nilai per angkatan', 'Angkatan termuda menumbuhkan enam nilai.', 'Angkatan di atasnya menumbuhkan delapan, sepuluh, lalu sebelas nilai.'],
+  ['Bagian 3. Cara penilaian', 'Nilai diri diperbarui satu bulan sekali oleh PSDA.', 'Hasilnya hanya dapat dilihat oleh pemiliknya dan petugas PSDA.', 'Penilaian disertai catatan singkat yang dapat ditindaklanjuti.', 'Bagian 4. Pertanyaan untuk dibahas', 'Apakah enam nilai pertama sudah sesuai untuk angkatan termuda?', 'Bentuk kegiatan apa yang paling membantu menumbuhkan nilai kepedulian?', 'Bagaimana angkatan atas memberi contoh tanpa terkesan menggurui?'],
+];
+export const SOP_DOC: string[][] = [
+  ['Pedoman Pelaksanaan Kegiatan', 'Pasal 1. Setiap kegiatan memiliki satu penanggung jawab yang tercatat di web.', 'Pasal 2. Proposal diajukan paling lambat dua minggu sebelum kegiatan.', 'Pasal 3. Kegiatan di luar kampus wajib menyertakan rencana keselamatan.', 'Pasal 4. Presensi kegiatan dilakukan lewat web, atau lewat petugas bila perlu.'],
+  ['Pasal 5. Laporan kegiatan dikirim paling lambat tujuh hari setelah kegiatan selesai.', 'Pasal 6. Sisa anggaran dikembalikan kepada Bendahara.', 'Pasal 7. Dokumentasi diserahkan kepada Biro Yudha Bumi.', 'Pasal 8. Pelanggaran atas pedoman ini dibahas bersama Kadiv dan Kabid terkait.'],
+];
+export const FORUM_DOC: string[][] = [
+  ['Tata Tertib Forum', 'Butir 1. Forum dimulai setelah pimpinan forum membacakan agenda.', 'Butir 2. Peserta mengangkat tangan sebelum berbicara.', 'Butir 3. Setiap pendapat disampaikan paling lama tiga menit.', 'Butir 4. Pendapat dicatat oleh petugas MSDA.'],
+  ['Butir 5. Keputusan diambil dengan musyawarah.', 'Butir 6. Bila musyawarah tidak tercapai, forum melakukan pemungutan suara.', 'Butir 7. Forum kuorum sah bila dihadiri setengah jumlah anggota wajib ditambah satu.', 'Butir 8. Forum ditutup dengan pembacaan ringkasan keputusan.'],
+];
