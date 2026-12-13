@@ -1,10 +1,10 @@
-import { ArrowRight, BookOpenText, Cake, CalendarPlus, Camera, CheckCheck, ClipboardCheck, Fingerprint, Plus, Trash2, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BookOpenText, Cake, CalendarPlus, Camera, CheckCheck, ChevronDown, ClipboardCheck, Fingerprint, Megaphone, Plus, ScanFace, Trash2, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { deletePersonal, deleteTodo, saveTodo, toggleTodo } from '@/lib/actions';
 import { agenda, birthdays, currentVersion, divName, openSessions, pendingConfirmations, postsFor, readers, recordOf, todos, unread } from '@/lib/selectors';
 import { dispatch } from '@/lib/store';
-import { addDays, ago, at, clock, dateKey, fmtDate, fmtDay, relDay, until } from '@/lib/time';
+import { addDays, ago, at, clock, dateKey, fmtDate, fmtDay, fmtMonth, relDay, until } from '@/lib/time';
 import { angka, useMe } from '../me';
 import { DayList, Legend } from '../ui/Agenda';
 import { Spark, change, fmtChange } from '../ui/Charts';
@@ -26,6 +26,14 @@ export default function Home() {
   const { s, id, me } = useMe(); const today = dateKey();
   const items = agenda(s, id, today, today), list = todos(s, id), sessions = openSessions(s, id).filter((x) => !recordOf(s, x.session.id, id)), conf = pendingConfirmations(s, id), docs = unread(s, id), posts = postsFor(s, id).slice(0, 4), bday = birthdays(s);
   const [form, setForm] = useState<{ id?: string } | null>(null); const [t, setT] = useState(''); const [due, setDue] = useState(''); const [all, setAll] = useState(false);
+  // Semua yang menunggu tindakan anggota, yang paling dekat tenggatnya lebih dulu. Tiga teratas tampil, sisanya dibuka lewat tombol.
+  const bulan = dateKey().slice(0, 7), [semua, setSemua] = useState(false);
+  const perlu: { key: string; to: string; icon: LucideIcon; title: string; detail: ReactNode }[] = [
+    ...[...conf].sort((a, b) => a.confirm!.closesAt.localeCompare(b.confirm!.closesAt)).map((e) => ({ key: e.id, to: `/agenda/${e.id}`, icon: ClipboardCheck, title: `Konfirmasi ${e.title}`, detail: `${relDay(e.start)}, ${clock(e.start)}. Ditutup ${until(e.confirm!.closesAt)}.` })),
+    ...docs.map((d) => { const v = currentVersion(d); return { key: d.id, to: `/hmt/dokumen/${d.id}`, icon: BookOpenText, title: `Baca ${d.title}`, detail: <>{v.no > 1 && `Versi ${v.no}, ada revisi. `}<span className="num">{readers(s, v.id)} dari {v.threshold}</span> pembaca untuk koprik.</> }; }),
+    ...(s.aspirationDone[bulan]?.includes(id) ? [] : [{ key: 'aspirasi', to: '/hmt/divisi/senator', icon: Megaphone, title: `Isi aspirasi ${fmtMonth(bulan)}`, detail: 'Wajib sebulan sekali, boleh tanpa nama.' }]),
+    ...(s.faces.some((f) => f.memberId === id) ? [] : [{ key: 'wajah', to: '/profil?wajah=daftar', icon: ScanFace, title: 'Daftarkan wajah untuk presensi', detail: 'Cukup sekali, video 10 detik. Boleh dilewati.' }]),
+  ];
   const open = list.filter((x) => !x.done), shown = all ? list : open.slice(0, 6); const tomorrow = agenda(s, id, addDays(today, 1), addDays(today, 1)).filter((x) => !x.cancelled);
   return (
     <Page title={`${greet()}, ${me.name.split(' ')[0]}`} sub={fmtDay(today)}>
@@ -47,10 +55,9 @@ export default function Home() {
           <Panel title="Kabar HMT" className="order-5" action={<Link to="/hmt" className="link text-sm">Semua</Link>}><List>{posts.map((p) => <li key={p.id}><Link to={`/hmt/kabar/${p.id}`} className="group block py-3"><span className="text-sm text-mute">{divName(s, p.divisionId)}, {ago(p.publishAt)}</span><span className="mt-0.5 block font-semibold leading-snug group-hover:text-r500">{p.title}</span>{p.rsvp && <span className="mt-1 inline-block"><Chip tone="orange">{Math.max(0, p.rsvp.quota - s.rsvps.filter((r) => r.postId === p.id).length)} kursi tersisa</Chip></span>}</Link></li>)}</List></Panel>
         </div>
         <div className="contents lg:block lg:space-y-5">
-          {conf.length + docs.length > 0 && <Panel title="Perlu kamu isi" className="order-2"><List className="-my-1">
-            {conf.map((e) => <Need key={e.id} to={`/agenda/${e.id}`} icon={ClipboardCheck} title={`Konfirmasi ${e.title}`} detail={`${relDay(e.start)}, ${clock(e.start)}. Ditutup ${until(e.confirm!.closesAt)}.`} />)}
-            {docs.map((d) => { const v = currentVersion(d), n = readers(s, v.id); return <Need key={d.id} to={`/hmt/dokumen/${d.id}`} icon={BookOpenText} title={`Baca ${d.title}`} detail={<>{v.no > 1 && `Versi ${v.no}, ada revisi. `}<span className="num">{n} dari {v.threshold}</span> pembaca untuk koprik.</>} />; })}
-          </List></Panel>}
+          {perlu.length > 0 && <Panel title="Perlu kamu isi" className="order-2" action={<span className="num text-sm text-mute">{perlu.length} hal</span>}><List className="-mt-1">
+            {(semua ? perlu : perlu.slice(0, 3)).map(({ key, ...x }) => <Need key={key} {...x} />)}
+          </List>{perlu.length > 3 && <button type="button" aria-expanded={semua} onClick={() => setSemua(!semua)} className="-mb-1 flex min-h-11 w-full items-center justify-center gap-1.5 border-t border-line pt-2 text-sm font-semibold text-r500 hover:text-r600">{semua ? 'Ringkas' : `Lihat ${perlu.length - 3} lagi`}<ChevronDown className={cx('size-4 transition-transform', semua && 'rotate-180')} aria-hidden /></button>}</Panel>}
           {bday.length > 0 && <Link to="/hmt/apresiasi" className="order-4 flex items-center gap-3 rounded-panel bg-yellow px-4 py-3.5 hover:brightness-[.98]"><Cake className="size-6 shrink-0" aria-hidden /><span className="min-w-0 flex-1"><span className="head block">Habede Boss!</span><span className="text-sm">{bday.map((b) => `${b.name}, angkatan ${b.angkatan}`).join('; ')} berulang tahun hari ini</span></span><ArrowRight className="size-5 shrink-0" aria-hidden /></Link>}
           <Panel title="Indikator tambang" className="order-6" sub={`Angka contoh, diisi Kaprop. Terakhir ${fmtDate(s.indicators[0].values.at(-1)!.at)}.`}><Indicators /></Panel>
           {docs.length === 0 && <div className="order-7 flex items-center gap-3 rounded-panel bg-navy50 px-4 py-3.5 text-navy"><CheckCheck className="size-5 shrink-0" aria-hidden /><p className="text-sm font-medium">Semua dokumen wajib sudah kamu baca.</p></div>}

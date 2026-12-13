@@ -1,4 +1,4 @@
-import { Bell, BookOpenText, CalendarDays, ChevronsUpDown, GraduationCap, House, Kanban, LogOut, Palette, Search, SlidersHorizontal, UserRound, UsersRound, ChartNoAxesColumn, Globe } from 'lucide-react';
+import { Bell, BookOpenText, CalendarDays, EllipsisVertical, GraduationCap, House, Kanban, LogOut, Palette, Search, SlidersHorizontal, UserRound, UsersRound, ChartNoAxesColumn, Globe } from 'lucide-react';
 import * as DM from '@radix-ui/react-dropdown-menu';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
@@ -21,8 +21,10 @@ export default function Shell({ children }: { children: ReactNode }) {
   const fresh = notifsOf(s, id).filter((n) => !n.readBy.includes(id)).length;
   const todo = openSessions(s, id).filter((x) => !recordOf(s, x.session.id, id)).length + pendingConfirmations(s, id).length, docs = unread(s, id).length;
   const main = [
-    { to: '/', label: 'Home', icon: House, n: todo }, { to: '/jadwal', label: 'Jadwal', icon: CalendarDays }, { to: '/akademik', label: 'Akademik', icon: GraduationCap }, { to: '/hmt', label: 'HMT', icon: BookOpenText, n: docs }, { to: '/profil', label: 'Profil', icon: UserRound },
+    { to: '/', label: 'Home', icon: House, n: todo }, { to: '/jadwal', label: 'Jadwal', icon: CalendarDays }, { to: '/akademik', label: 'Akademik', icon: GraduationCap }, { to: '/hmt', label: 'HMT', icon: BookOpenText, n: docs },
   ];
+  // Di layar lebar Profil ada di pojok kiri bawah. Di HP tetap di ujung kanan bilah bawah.
+  const bawah = [...main, { to: '/profil', label: 'Profil', icon: UserRound }];
   const more = [{ to: '/rapor', label: 'Rapor', icon: ChartNoAxesColumn }, { to: '/anggota', label: 'Direktori anggota', icon: UsersRound }, { to: '/desain', label: 'Permintaan desain', icon: Palette }, ...(divisions.length ? [{ to: '/papan', label: 'Papan tugas', icon: Kanban }] : []), ...(officer ? [{ to: '/kelola', label: 'Kelola', icon: SlidersHorizontal }] : [])];
   const side = (x: { to: string; label: string; icon: typeof House; n?: number }) => (
     <NavLink key={x.to} to={x.to} end={x.to === '/'} className={({ isActive }) => cx('flex min-h-11 items-center gap-3 rounded-control px-3 font-medium transition-colors', isActive ? 'bg-white text-r600' : 'text-white/90 hover:bg-white/12')}>
@@ -40,7 +42,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <nav aria-label="Menu utama" className="space-y-0.5 px-3">{main.map(side)}</nav>
         <div className="mx-6 my-3 h-px bg-white/20" />
         <nav aria-label="Menu lain" className="min-h-0 space-y-0.5 overflow-y-auto px-3">{more.map(side)}</nav>
-        <div className="mt-auto"><div className="px-3 pt-3 pb-1"><Account up /></div><Strata className="h-16 w-full" /></div>
+        <div className="mt-auto"><div className="flex items-center gap-1 px-3 pt-3 pb-1"><NavLink to="/profil" className={({ isActive }) => cx('flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2 transition-colors', isActive ? 'bg-white text-r600' : 'hover:bg-white/12')}>{({ isActive }) => <><Avatar name={me.name} /><span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-semibold">{me.name}</span><span className={cx('block truncate text-sm', isActive ? 'text-mute' : 'text-white/80')}>Profil, {roleTitle(s, id)}</span></span></>}</NavLink><Account up /></div><Strata className="h-16 w-full" /></div>
       </aside>
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-1 bg-r600 px-3 text-white lg:hidden">
@@ -51,7 +53,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <main id="isi" key={loc.pathname}>{children}</main>
       </div>
       <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {main.map((x) => <NavLink key={x.to} to={x.to} end={x.to === '/'} className={({ isActive }) => cx('relative flex min-h-[58px] flex-col items-center justify-center gap-1 text-xs font-semibold', isActive ? 'text-r500' : 'text-mute')}><span className="relative"><x.icon className="size-[22px]" aria-hidden />{!!x.n && <span className="num absolute -top-1.5 left-3.5 min-w-[18px] rounded-full bg-r500 px-1 text-center text-[11px] leading-[18px] font-bold text-white">{x.n}</span>}</span>{x.label}</NavLink>)}
+        {bawah.map((x) => <NavLink key={x.to} to={x.to} end={x.to === '/'} className={({ isActive }) => cx('relative flex min-h-[58px] flex-col items-center justify-center gap-1 text-xs font-semibold', isActive ? 'text-r500' : 'text-mute')}><span className="relative"><x.icon className="size-[22px]" aria-hidden />{!!x.n && <span className="num absolute -top-1.5 left-3.5 min-w-[18px] rounded-full bg-r500 px-1 text-center text-[11px] leading-[18px] font-bold text-white">{x.n}</span>}</span>{x.label}</NavLink>)}
       </nav>
       <Modal open={privacy} onClose={() => setPrivacy(false)} title="Sebelum mulai" footer={<Button variant="primary" onClick={() => { run(() => dispatch(giveConsent, 'privasi')); setPrivacy(false); }}>Saya mengerti</Button>}>
         <div className="space-y-3"><p>Web ini menyimpan nama, NIM, angkatan, jadwal, konfirmasi, presensi, dan rapormu untuk urusan himpunan. Nomor HP, tanggal lahir, dan alamat tertutup sampai kamu membukanya sendiri.</p><p>Data wajah diminta terpisah, boleh ditolak, dan bisa dihapus kapan saja. Presensi lewat petugas selalu tersedia.</p><p className="text-sm text-mute">Kamu sedang memakai akun demo. Semua data di sini karangan dan hanya tersimpan di browser ini. <a className="link" href="/privasi" target="_blank">Baca kebijakan privasi</a></p></div>
@@ -65,7 +67,7 @@ function Account({ up }: { up?: boolean }) {
   const { s, id, me } = useMe();
   return (
     <DM.Root>
-      <DM.Trigger asChild>{up ? <button type="button" className="flex min-h-14 w-full items-center gap-2.5 rounded-control px-2 text-left hover:bg-white/12"><Avatar name={me.name} /><span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-semibold">{me.name}</span><span className="block truncate text-sm text-white/80">{roleTitle(s, id)}</span></span><ChevronsUpDown className="size-4 shrink-0" aria-hidden /></button> : <button type="button" aria-label={`Akun ${me.name}`} className="ml-1 rounded-full"><Avatar name={me.name} className="size-9 text-[13px]" /></button>}</DM.Trigger>
+      <DM.Trigger asChild>{up ? <button type="button" aria-label="Menu akun" className="grid size-11 shrink-0 place-items-center rounded-control hover:bg-white/12"><EllipsisVertical className="size-[18px]" aria-hidden /></button> : <button type="button" aria-label={`Akun ${me.name}`} className="ml-1 rounded-full"><Avatar name={me.name} className="size-9 text-[13px]" /></button>}</DM.Trigger>
       <DM.Portal><DM.Content side={up ? 'top' : 'bottom'} align="end" sideOffset={8} collisionPadding={12} className="z-50 w-64 rounded-xl border border-line bg-white p-1.5 shadow-pop">
         <div className="px-3 py-2"><p className="font-semibold">{me.name}</p><p className="text-sm text-mute">{roleTitle(s, id)}, angkatan {me.angkatan}</p></div>
         {[['/rapor', 'Rapor saya', ChartNoAxesColumn], ['/profil', 'Profil dan data saya', UserRound]].map(([to, t, I]) => { const Icon = I as typeof Bell; return <DM.Item key={to as string} asChild><Link to={to as string} className="flex min-h-10 items-center gap-2.5 rounded-lg px-3 outline-none data-[highlighted]:bg-r25"><Icon className="size-4 text-mute" aria-hidden />{t as string}</Link></DM.Item>; })}
