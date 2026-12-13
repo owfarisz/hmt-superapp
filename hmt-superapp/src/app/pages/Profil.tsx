@@ -1,0 +1,31 @@
+import { Download, LogOut, ScanFace, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { saveProfile, withdrawFace } from '@/lib/actions';
+import { BIDANG, ROLE_LABEL, rolesOf } from '@/lib/permissions';
+import { divName } from '@/lib/selectors';
+import { dispatch, setUser } from '@/lib/store';
+import { download } from '@/lib/download';
+import { fmtDate } from '@/lib/time';
+import type { VisibleField } from '@/lib/types';
+import { useMe } from '../me';
+import { FaceEnroll } from '../ui/FaceEnroll';
+import { Ask, Avatar, Button, Chip, Empty, Input, LinkButton, List, Page, Panel, Switch, Textarea, run } from '../ui/kit';
+const FIELD: Record<VisibleField, string> = { nim: 'NIM', email: 'Email', birth: 'Tanggal lahir', phone: 'Nomor HP', address: 'Alamat' };
+export default function Profil() {
+  const { s, id, me, divisions } = useMe(); const [f, set] = useState({ phone: me.phone, address: me.address, bio: me.bio, birth: me.birth }); const [vis, setVis] = useState(me.visibility); const [enroll, setEnroll] = useState(false), [ask, setAsk] = useState(false);
+  const face = s.faces.find((x) => x.memberId === id), consent = s.consents.find((c) => c.memberId === id && c.purpose === 'wajah' && !c.withdrawnAt), roles = rolesOf(s, id), u = (k: keyof typeof f) => (e: { target: { value: string } }) => set({ ...f, [k]: e.target.value });
+  const exportMine = () => { const mine = <T extends { memberId?: string }>(x: T[]) => x.filter((q) => q.memberId === id); download(`data-saya-${me.nim}.json`, JSON.stringify({ anggota: me, peran: mine(s.assignments), jadwalPribadi: mine(s.personal), todo: mine(s.todos), konfirmasi: mine(s.confirmations), izin: mine(s.leaves), presensi: mine(s.records), persetujuan: mine(s.consents), tandaBaca: mine(s.receipts), komentar: mine(s.comments), koreksiNilai: mine(s.adjustments), keberatan: mine(s.objections), nilaiDiri: mine(s.values), rsvp: mine(s.rsvps), aspirasiBernama: mine(s.aspirations) }, null, 2), 'application/json'); };
+  return <Page title="Profil" actions={<><LinkButton to="/rapor">Rapor saya</LinkButton><LinkButton to="/anggota">Direktori anggota</LinkButton><LinkButton to="/desain" className="lg:hidden">Permintaan desain</LinkButton>{divisions.length > 0 && <LinkButton to="/papan" className="lg:hidden">Papan tugas</LinkButton>}</>}>
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]"><div className="space-y-5">
+      <Panel><div className="flex items-center gap-4"><Avatar name={me.name} className="size-16 text-xl" /><div className="min-w-0"><p className="head text-xl">{me.name}</p><p className="num text-mute">{me.nim}, angkatan {me.angkatan}, kelas {me.kelas}</p><p className="truncate text-sm text-mute">{me.email}</p></div></div><div className="mt-4 flex flex-wrap gap-2">{roles.length ? roles.map((r) => <Chip key={r.id} tone="red">{ROLE_LABEL[r.role]} {r.divisionId ? divName(s, r.divisionId) : r.bidang ? BIDANG.find((b) => b.id === r.bidang)?.name : ''}</Chip>) : <Chip>Anggota</Chip>}</div></Panel>
+      <Panel title="Biodata"><form noValidate className="space-y-4" onSubmit={(e) => { e.preventDefault(); run(() => dispatch(saveProfile, f, vis), 'Profil disimpan.'); }}><div className="grid gap-4 sm:grid-cols-2"><Input label="Nomor HP" type="tel" value={f.phone} onChange={u('phone')} /><Input label="Tanggal lahir" type="date" value={f.birth} onChange={u('birth')} /></div><Input label="Alamat" value={f.address} onChange={u('address')} maxLength={200} /><Textarea label="Tentang saya" rows={3} value={f.bio} onChange={u('bio')} maxLength={300} />
+        <fieldset className="border-t border-line pt-3"><legend className="head float-left mb-1 w-full pt-3">Yang boleh dilihat anggota lain</legend><div className="clear-both divide-y divide-line">{(Object.keys(FIELD) as VisibleField[]).map((k) => <Switch key={k} label={FIELD[k]} checked={vis[k]} onChange={(v) => setVis({ ...vis, [k]: v })} hint={k === 'birth' ? 'Juga menampilkan ulang tahunmu di halaman apresiasi' : undefined} />)}</div></fieldset><Button type="submit" variant="primary">Simpan profil</Button></form></Panel>
+    </div><div className="space-y-5">
+      <Panel title="Data wajah" sub="Dipakai hanya untuk presensi agenda kuorum.">{face ? <><div className="flex items-center gap-3 rounded-xl bg-navy50 px-4 py-3 text-navy"><ShieldCheck className="size-5 shrink-0" aria-hidden /><p className="text-sm font-medium">Terdaftar {fmtDate(face.enrolledAt)}. Foto presensi dihapus setelah {s.settings.photoDays} hari.</p></div><div className="mt-3 flex flex-wrap gap-2"><Button onClick={() => setEnroll(true)}>Daftar ulang</Button><Button variant="danger" onClick={() => setAsk(true)}>Tarik persetujuan</Button></div></> : <><p className="text-mute">{consent ? 'Kamu sudah setuju, tetapi fotonya belum diambil.' : 'Belum terdaftar. Kamu boleh tetap presensi lewat petugas.'}</p><Button className="mt-3" icon={ScanFace} onClick={() => setEnroll(true)}>Daftarkan wajah</Button></>}</Panel>
+      <Panel title="Data saya"><p className="text-mute">Unduh semua data yang disimpan tentang dirimu. Perbaikan data dilayani paling lambat 3 x 24 jam.</p><Button className="mt-3" icon={Download} onClick={exportMine}>Unduh data saya</Button></Panel>
+      <Panel title="Riwayat persetujuan">{s.consents.some((c) => c.memberId === id) ? <List>{s.consents.filter((c) => c.memberId === id).map((c) => <li key={c.id} className="py-2.5"><p className="font-medium">{c.purpose === 'wajah' ? 'Data wajah' : 'Kebijakan privasi'}, versi {c.version}</p><p className="text-sm text-mute">Disetujui {fmtDate(c.givenAt)}{c.withdrawnAt && `, ditarik ${fmtDate(c.withdrawnAt)}`}</p></li>)}</List> : <Empty>Belum ada persetujuan.</Empty>}</Panel>
+      <Button className="w-full" icon={LogOut} onClick={() => setUser(null)}>Ganti akun demo</Button>
+    </div></div>
+    <FaceEnroll open={enroll} onClose={() => setEnroll(false)} /><Ask open={ask} onClose={() => setAsk(false)} title="Tarik persetujuan data wajah?" submit="Tarik dan hapus" body="Pola wajah dan semua foto presensimu dihapus sekarang. Catatan hadirmu tetap ada. Setelah ini kamu presensi lewat petugas." onYes={() => run(() => dispatch(withdrawFace), 'Data wajah dihapus.')} />
+  </Page>;
+}

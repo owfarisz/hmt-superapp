@@ -1,0 +1,9 @@
+/** Ilustrasi barang sampai Badan Usaha mengunggah foto asli. */
+export function Merch({ name, color, className }: { name: string; color: string; className?: string }) {
+  const k = name.toLowerCase(), ink = '#20150F', shape = /jaket|hoodie/.test(k) ? <><path d="M66 34 90 22h20l24 12 24 22-14 70-16-4V142H72v-20l-16 4-14-70z" fill={color} /><path d="M100 24v118" stroke="#fff" strokeOpacity=".55" strokeWidth="2.5" strokeDasharray="5 4" /><path d="M88 23q12 16 24 0l6 4-18 20-18-20z" fill={ink} opacity=".28" /><path d="M78 98h16v20H78zM106 98h16v20h-16z" fill={ink} opacity=".16" /><circle cx="82" cy="66" r="7" fill="#F7BC53" /></>
+    : /kaus|kaos|shirt/.test(k) ? <><path d="M70 34 90 26q10 10 20 0l20 8 24 24-16 18-12-8v74H74V68l-12 8-16-18z" fill={color} /><path d="M80 92l20-24 20 24z" fill="#F0781C" /><path d="M86 92l14-16 14 16z" fill="#F7BC53" /></>
+    : /topi/.test(k) ? <><path d="M58 92q2-48 42-48t42 48q-42-12-84 0z" fill={color} /><path d="M40 98q60-26 120 0 8 12-4 14-56-18-112 0-12-2-4-14z" fill={color} /><path d="M58 92q42-12 84 0v7q-42-12-84 0z" fill="#AB3434" /></>
+    : /tumbler|botol/.test(k) ? <><rect x="80" y="30" width="40" height="112" rx="9" fill={color} /><rect x="77" y="24" width="46" height="18" rx="5" fill={ink} /><rect x="80" y="88" width="40" height="16" fill="#fff" opacity=".75" /><rect x="86" y="48" width="5" height="34" rx="2.5" fill="#fff" opacity=".45" /></>
+    : <><path d="M56 60 100 40l44 20v50l-44 22-44-22z" fill={color} /><path d="M56 60l44 20 44-20M100 80v52" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="2.5" /></>;
+  return <svg viewBox="0 0 200 164" className={className} overflow="visible" role="img" aria-label={`Ilustrasi ${name}`}><rect x="-200" width="600" height="164" fill="#FEE5D9" /><path d="M-200 118q100 16 200 4 50-14 100-2t100-4q100-14 200 2v46h-600z" fill="#FCBBA1" /><path d="M-200 140q100 14 200 2 60-10 110 0t90-4q100-10 200 4v22h-600z" fill="#FC9272" opacity=".7" />{shape}</svg>;
+}
