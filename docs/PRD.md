@@ -56,9 +56,9 @@ PIC Super Admin perlu rajin, terorganisir, dan paham cara memakai web. Tidak per
 
 **Struktur unit menurut organogram**
 
-Organogram memuat nama bidang dan tim, tetapi tidak memuat semua divisi. Kolom divisi di bawah adalah penempatan usulan yang perlu dikonfirmasi ke Sekjen.
+Penempatan di bawah mengikuti organogram kepengurusan 2026/2027.
 
-| Unit di organogram | Divisi di bawahnya (usulan) |
+| Unit di organogram | Divisi di bawahnya |
 | --- | --- |
 | Chairman HMT-ITB (Kahim) | - |
 | General Secretariat | Sekjen, Bendahara |
@@ -95,7 +95,7 @@ Navigasi anggota tetap ringkas seperti di brief, ditambah panel admin sesuai per
 | --- | --- |
 | Landing (publik) | Profil HMT dan pengurus, berita kegiatan, kajian Kaprop, profil alumni, kegiatan Sosmas, katalog merchandise, majalah, tombol login |
 | Home | Today Agenda, to-do, banner presensi dan konfirmasi, dokumen yang belum dibaca, kabar HMT, pop-up indikator tambang |
-| Jadwal | Tampilan mingguan dari ketiga sumber jadwal |
+| Jadwal | Tampilan mingguan dan bulanan dari ketiga sumber jadwal, ditambah salinan Google Calendar |
 | Akademik | EduLink dan CP bantuan kesejahteraan disematkan di atas; jadwal, ujian terdekat, tugas, tutor, beasiswa |
 | HMT | Pengumuman, dokumen baca penuh, koprik, kajian, apresiasi, halaman tiap divisi |
 | Profil | Data diri, pengaturan opt-in, rapor, nilai diri, persetujuan data wajah |
@@ -119,6 +119,7 @@ Warna utama merah HMT dengan tampilan bersih dan modern. Prototipe dari HMT menj
 - Menggabungkan jadwal himpunan (Sekjen), kuliah (Kesra), dan pribadi (anggota), urut jam, dengan label warna per sumber.
 - Kesra menugaskan jadwal dan tugas ke satu angkatan atau kelas K1/K2. Kelas bisa diisi otomatis dari NIM ganjil/genap dan dikoreksi manual. Mata kuliah pilihan boleh ditugaskan ke seluruh angkatan.
 - Anggota menambah, mengubah, dan menghapus jadwal pribadi serta to-do dengan tenggat.
+- Anggota bisa menyalin jadwal dari Google Calendar dengan mengunggah berkas ekspornya. Unggahan berikutnya mengganti salinan lama, jadi tidak ada jadwal ganda.
 - Jadwal berulang cukup diinput sekali per semester, dengan pengecualian untuk libur atau pindah jam.
 
 **Diterima bila:** anggota K1 tidak melihat jadwal K2; perubahan oleh Kesra muncul di Home tanpa input ulang oleh anggota.
@@ -136,7 +137,7 @@ Warna utama merah HMT dengan tampilan bersih dan modern. Prototipe dari HMT menj
 
 - Petugas membuka dan menutup sesi presensi. Anggota menekan satu tombol dan waktunya tercatat.
 - Untuk agenda yang ditandai wajib foto, tombol itu membuka kamera. Server memeriksa kecocokan wajah dan koordinat. Petugas bisa menambahkan kode singkat yang ditampilkan di lokasi untuk menekan titip absen.
-- Anggota mendaftarkan wajah sekali, setelah menyetujui penggunaan datanya. Yang tidak setuju presensi lewat petugas, tanpa sanksi.
+- Anggota mendaftarkan wajah sekali di halaman Profil lewat video singkat dengan gerakan yang diminta, setelah menyetujui penggunaan datanya. Yang tidak setuju presensi lewat petugas, tanpa sanksi.
 - Hasil yang meragukan masuk antrean tinjauan petugas, bukan langsung dianggap tidak hadir.
 - Foto disimpan selama masa simpan untuk peninjauan ulang, lalu dihapus otomatis.
 - Rekap kehadiran dan status kuorum tampil langsung dan bisa diunduh.
@@ -342,7 +343,7 @@ Kolom "Usulan" dipakai sebagai default bila belum ada jawaban saat gelombangnya 
 | Cakupan V1 tidak muat sampai Maret | Rilis bergelombang; gelombang 4 yang pertama digeser |
 | Data wajah bocor atau dipermasalahkan | Persetujuan terpisah, masa simpan pendek, penilaian dampak, jalur tanpa wajah |
 | Presensi foto salah menolak anggota | Tinjauan petugas dan uji coba sebelum dipakai untuk rapor |
-| Titip absen dengan foto atau lokasi palsu | Pemeriksaan server dan pengecekan acak; tidak bisa dicegah sepenuhnya |
+| Titip absen dengan foto atau lokasi palsu | Video dengan gerakan acak, pemeriksaan server dan pengecekan acak; tidak bisa dicegah sepenuhnya |
 | Tombol baca ditekan tanpa membaca | Diterima sebagai keterbatasan; komentar dan koprik menjadi pengimbang |
 | Anggota kembali ke WhatsApp | Info resmi hanya terbit di web, WA cukup membagikan tautannya |
 | Konten basi karena pengurus tidak mengisi | Satu penanggung jawab per divisi dan metrik pembaruan bulanan |

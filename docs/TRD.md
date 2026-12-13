@@ -14,7 +14,7 @@ Landing page memakai Astro, dashboard memakai React, backend memakai FastAPI, da
 | Database | Supabase Postgres, region Singapura | Tidak perlu mengurus server database; belum ada region Indonesia |
 | Login | Supabase Auth dengan akun Microsoft atau Google | Tidak menyimpan kata sandi; pendaftaran bisa dibatasi ke daftar anggota |
 | File | Cloudflare R2, bucket privat | 10 GB gratis, tanpa biaya unduh, ada penghapusan otomatis berdasarkan umur file |
-| Wajah | YuNet (deteksi) dan SFace (pencocokan) lewat ONNX Runtime | Lisensi MIT dan Apache 2.0, bisa berjalan di CPU |
+| Wajah | MediaPipe Face Landmarker di browser (gerakan), YuNet (deteksi) dan SFace (pencocokan) di server lewat ONNX Runtime | Lisensi Apache 2.0 dan MIT, bisa berjalan di CPU |
 | Server | Satu VPS, Docker Compose, Caddy | Pemrosesan wajah dan FastAPI perlu server yang selalu hidup |
 
 **VPS praktis wajib.** Landing page dan dashboard bisa ditaruh di hosting statis, tetapi presensi foto masuk V1 dan butuh proses Python yang terus berjalan.
@@ -149,13 +149,13 @@ Server mencocokkan wajah dengan template milik anggota yang sedang login (satu l
 ### Pendaftaran wajah
 
 1. Anggota membaca penjelasan dan menyetujui; teks, versi, dan waktunya disimpan di `consents`.
-2. Anggota mengambil tiga foto dari kamera.
-3. Worker memastikan ada tepat satu wajah yang cukup jelas, menghitung embedding, mengenkripsinya, lalu menghapus foto pendaftaran.
+2. Di halaman Profil, anggota merekam video sekitar 10 detik: lihat lurus, toleh kiri, toleh kanan, kedip, lihat lurus. MediaPipe Face Landmarker di browser memeriksa gerakannya dan memilih beberapa bingkai yang jelas.
+3. Worker memastikan semua bingkai berisi satu wajah yang sama, menghitung embedding rata-rata, mengenkripsinya, lalu menghapus bingkai pendaftaran. Video utuhnya tidak pernah diunggah.
 
 ### Saat presensi
 
 1. Anggota menekan tombol presensi. FastAPI memeriksa waktu sesi dan memberi URL unggah yang berlaku beberapa menit.
-2. Dashboard mengambil foto langsung dari kamera, mengecilkannya, lalu mengunggahnya ke R2.
+2. Dashboard meminta satu gerakan acak (toleh atau kedip), mengambil potret dari video itu, mengecilkannya, lalu mengunggahnya ke R2.
 3. Dashboard mengirim koordinat beserta tingkat akurasinya. FastAPI membuat record `pending` dan satu `face_jobs`.
 4. Worker mengambil antrean, memeriksa wajah dan jarak, lalu menetapkan status.
 5. Anggota melihat hasilnya di layar tanpa perlu memuat ulang.
@@ -175,7 +175,7 @@ Targetnya 300 foto dalam 10 menit, atau satu foto tiap 2 detik. Satu worker cuku
 ### Batas kemampuan
 
 - Lokasi dari browser bisa dipalsukan, dan sinyal GPS di dalam gedung sering meleset. Radius awal 150 meter, disesuaikan setelah uji lapangan.
-- Foto dari layar atau cetakan bisa lolos karena V1 tidak memakai deteksi wajah hidup (liveness). Penggantinya kode singkat yang ditampilkan di lokasi dan pengecekan acak oleh petugas.
+- Gerakan acak menahan foto cetak dan foto di layar. Video rekayasa masih mungkin lolos, jadi tetap ada kode singkat yang ditampilkan di lokasi dan pengecekan acak oleh petugas.
 - Ambang kecocokan ditentukan dari uji dengan minimal 30 anggota sebelum hasilnya dipakai untuk rapor. Ukur salah tolak dan salah terima.
 
 ### Perlindungan data wajah
