@@ -453,9 +453,9 @@ Hasil terakhir, 14 Desember 2026: 65 dari 65 tes unit dan 34 dari 34 tes e2e lol
 
 Proyek Vercel `hmt-superapp` memakai framework Astro dan Root Directory `hmt-superapp`.
 
-**Deploy otomatis belum aktif.** Aplikasi Vercel belum terpasang di akun GitHub pemilik repo. Pasang dari https://github.com/apps/vercel untuk repo ini saja, lalu buka Vercel → proyek `hmt-superapp` → Settings → Git dan hubungkan `owfarisz/hmt-superapp`. Setelah itu, setiap push ke `main` akan langsung tayang, jadi kerjakan perubahan di branch dan gabungkan lewat pull request.
+**Deploy otomatis aktif sejak 14 Desember 2026.** Setiap push ke `main` langsung tayang, dan branch lain mendapat alamat preview sendiri. Karena itu kerjakan perubahan di branch dan gabungkan lewat pull request.
 
-Sampai itu selesai, pemilik akses Vercel men-deploy dari **akar repo**, bukan dari folder aplikasi, karena Root Directory sudah diatur:
+Deploy manual hanya untuk cadangan. Jalankan dari **akar repo**, bukan dari folder aplikasi, karena Root Directory sudah diatur:
 
 ```bash
 npx vercel link      # sekali saja, pilih proyek hmt-superapp
@@ -551,7 +551,6 @@ Alamat API yang diusulkan ada di TRD.
 
 **Segera, tanpa backend**
 
-- [ ] Hubungkan Vercel ke GitHub
 - [ ] Coba pendaftaran wajah dan presensi di beberapa HP Android dan iPhone
 - [ ] Minta HMT: logo, nama dan foto pengurus baru beserta persetujuannya, izin memakai foto berita
 - [ ] Tunjukkan prototipe ke HMT dan kumpulkan jawaban [bagian 18](#18-keputusan-yang-masih-ditunggu)
