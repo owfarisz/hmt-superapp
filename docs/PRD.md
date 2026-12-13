@@ -94,7 +94,7 @@ Navigasi anggota tetap ringkas seperti di brief, ditambah panel admin sesuai per
 | Halaman | Isi |
 | --- | --- |
 | Landing (publik) | Profil HMT dan pengurus, berita kegiatan, kajian Kaprop, profil alumni, kegiatan Sosmas, katalog merchandise, majalah, tombol login |
-| Home | Today Agenda, to-do, banner presensi dan konfirmasi, dokumen yang belum dibaca, kabar HMT, pop-up indikator tambang |
+| Home | Today Agenda, to-do, banner presensi dan konfirmasi, dokumen yang belum dibaca, upcoming events, kabar HMT, indikator tambang, pop-up pengumuman dari Biro Yudha Bumi |
 | Jadwal | Tampilan mingguan dan bulanan dari ketiga sumber jadwal, ditambah salinan Google Calendar |
 | Akademik | EduLink dan CP bantuan kesejahteraan disematkan di atas; jadwal, ujian terdekat, tugas, tutor, beasiswa |
 | HMT | Pengumuman, dokumen baca penuh, koprik, kajian, apresiasi, halaman tiap divisi |
@@ -234,7 +234,7 @@ Sebagian besar kebutuhan divisi terpenuhi oleh pengumuman, RSVP, tautan tersemat
 | Internal | Best staff bulanan (data MSDA dan masukan Kadiv), "orang paling HMT" bulanan, penghargaan keseimbangan akademik dan HMT (Arunara Sarana atau Nawasena \[?\]; masukan tiga teratas dari ketua angkatan), juara lomba, ulang tahun, internalisasi seperti makan bersama dosen | Halaman apresiasi; ulang tahun hanya untuk yang opt-in |
 | Kesra | Beasiswa; jadwal kuliah, ujian, dan tugas; pusat tutorial per mata kuliah (jadwal tutor, link Zoom, rekaman YouTube, bahan ajar Drive); EduLink dan CP bantuan kesejahteraan disematkan di atas | Pusat tutorial per mata kuliah |
 | PMB | Olahraga bersama, jadwal tanding Olim KM dan sparing, daftar inventaris dengan ketersediaan dan CP Kadiv | Daftar inventaris, tanpa peminjaman online |
-| Kaprop | Kajian isu tambang, tautan berita harian atau mingguan, pengumuman video TikTok tanpa embed | Pop-up indikator: HBA, ICI, emas, kurs dolar, indeks batubara IDX \[?\], diinput admin |
+| Kaprop | Kajian isu tambang, tautan berita harian atau mingguan, pengumuman video TikTok tanpa embed | Indikator di Home: HBA, ICI, emas, kurs dolar, indeks batubara IDX \[?\], diinput admin |
 | DPKK | Kurikulum software tambang untuk angkatan 24 dan 25: tiap angkatan 3 software, pilih satu, 4-5 modul, satu modul per bulan, materi di Drive | Progres modul per anggota; hasilnya bisa masuk bahan malam jamer |
 | DKK | Info lomba, referensi lomba, direktori ahli per kategori (BCC, paper, dan lainnya) dengan nama, keahlian, portofolio, kontak | Kartu ahli, tampil atas izin orangnya |
 | Intrakampus | SOP, misalnya cara menghubungi dosen; acara kampus dengan RSVP | Arsip SOP |

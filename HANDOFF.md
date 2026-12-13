@@ -51,9 +51,9 @@ npm run dev                       # http://localhost:4321
 |---|---|
 | `npm run dev` | Server pengembangan |
 | `npm run build` | Hasil statis di `dist/` |
-| `npm test` | 60 tes unit, selesai di bawah 1 detik |
+| `npm test` | 65 tes unit, selesai di bawah 1 detik |
 | `npm run check` | Pemeriksaan tipe |
-| `npm run e2e` | 32 tes alur di Chrome, sekitar 4 menit. Jalankan `npm run build` dulu |
+| `npm run e2e` | 34 tes alur di Chrome, sekitar 6 menit. Jalankan `npm run build` dulu |
 | `ALAMAT=https://hmt-superapp.vercel.app npm run e2e` | Tes yang sama terhadap situs yang sudah tayang |
 
 Tidak ada file `.env` dan tidak ada kunci rahasia, karena belum ada layanan luar yang dipakai.
@@ -99,7 +99,7 @@ Kode F1 sampai F11 mengikuti [PRD](docs/PRD.md).
 | F3 Konfirmasi dan izin | Jendela buka dan tutup, izin dengan alasan, notifikasi ke atasan, pengingat wa.me, unduh rekap | Unggah bukti (sekarang berupa tautan) |
 | F4 Presensi | Satu ketukan, kode di lokasi, wajah dan lokasi, antrean tinjauan, koreksi dengan alasan, hitungan kuorum | Pemeriksaan di server, pilihan lokasi lewat formulir |
 | F5 Dokumen dan koprik | Unggah PDF, versi, tanda baca, komentar per baris, ambang baca, koprik, pengesahan | Tampilan PDF asli, PDF hasil pindaian |
-| F6 Rapor | Kehadiran, pendapat, koreksi, keberatan, nilai diri, sepuluh teratas, malam jamer | Bobot resmi dari MSDA, rentang waktu (lihat [bagian 15](#15-masalah-yang-sudah-diketahui)) |
+| F6 Rapor | Kehadiran, pendapat, koreksi, keberatan, nilai diri, top 10, malam jamer | Bobot resmi dari MSDA, rentang waktu (lihat [bagian 15](#15-masalah-yang-sudah-diketahui)) |
 | F7 Kanban dan desain | Papan tiap divisi, geser kartu, catatan revisi, KPI, permintaan desain otomatis menjadi kartu | Lampiran berkas |
 | F8 Kabar dan RSVP | Publik atau internal, target angkatan, terbit terjadwal, kuota, komentar, unduh peserta | Gambar pada kabar |
 | F9 Pencarian | Dokumen sampai isi barisnya, kabar, tutor, agenda, SOP, ahli, anggota | Pencarian di server |
@@ -127,7 +127,7 @@ Kode F1 sampai F11 mengikuti [PRD](docs/PRD.md).
     │   │   └── ui/         komponen bersama; kit.tsx adalah dasarnya
     │   ├── lib/            logika tanpa tampilan
     │   └── styles/         warna, huruf, animasi
-    ├── public/             ikon, foto pengurus, model wajah, service worker
+    ├── public/             ikon, gambar (media/), siluet pengurus, model wajah, service worker
     ├── scripts/            salin-wasm.mjs, jalan otomatis sebelum dev dan build
     ├── tests/              tes unit
     └── e2e/                tes alur dan server statis kecil
@@ -140,7 +140,7 @@ Berkas terpenting ada di `src/lib`. Baca dengan urutan ini:
 | [types.ts](hmt-superapp/src/lib/types.ts) | Semua bentuk data. `State` di bagian akhir adalah "database" prototipe |
 | [rules.ts](hmt-superapp/src/lib/rules.ts) | Rumus murni: kuorum, jendela konfirmasi, jarak, hasil presensi, poin |
 | [permissions.ts](hmt-superapp/src/lib/permissions.ts) | Peran, izin, dan siapa boleh melihat apa |
-| [actions.ts](hmt-superapp/src/lib/actions.ts) | 71 fungsi, hampir semuanya pengubah data. Hampir semua aturan bisnis ada di sini |
+| [actions.ts](hmt-superapp/src/lib/actions.ts) | 74 fungsi, hampir semuanya pengubah data. Hampir semua aturan bisnis ada di sini |
 | [selectors.ts](hmt-superapp/src/lib/selectors.ts) | Pembacaan data: agenda, tahap dokumen, rapor, pencarian |
 | [store.ts](hmt-superapp/src/lib/store.ts) | Penyimpanan di `localStorage` dan fungsi `dispatch` |
 | [seed.ts](hmt-superapp/src/lib/seed.ts) | Data contoh, dihitung dari tanggal hari ini |
@@ -148,7 +148,7 @@ Berkas terpenting ada di `src/lib`. Baca dengan urutan ini:
 | [wajah.ts](hmt-superapp/src/lib/wajah.ts), [wajah-mesin.ts](hmt-superapp/src/lib/wajah-mesin.ts) | Aturan dan mesin biometrik |
 | [ics.ts](hmt-superapp/src/lib/ics.ts) | Pembaca ekspor Google Calendar |
 | [pdf.ts](hmt-superapp/src/lib/pdf.ts) | Pengambil teks PDF per halaman dan per baris |
-| [pengurus.ts](hmt-superapp/src/lib/pengurus.ts) | Susunan pengurus untuk organogram |
+| [pengurus.ts](hmt-superapp/src/lib/pengurus.ts) | Struktur jabatan untuk organogram, nama masih `xx` |
 
 Teknologi: Astro 7, React 19, React Router 8, Tailwind 4, TypeScript 6, immer, Radix (dialog dan menu), dnd-kit (Kanban), pdfjs-dist, MediaPipe, onnxruntime-web, Vitest, Playwright. Nomor versinya ada di [package.json](hmt-superapp/package.json).
 
@@ -174,9 +174,9 @@ flowchart LR
 |---|---|---|
 | `hmt-demo` | localStorage | Seluruh data, sekitar 0,5 MB saat baru |
 | `hmt-demo-akun` | sessionStorage | Akun yang sedang masuk. Berbeda tiap tab, jadi dua peran bisa dibuka berdampingan |
-| `hmt-popup-<id>` | localStorage | Tanggal terakhir pop-up indikator muncul |
+| `hmt-popup-<id>` | localStorage | Versi pop-up yang terakhir ditutup. Pop-up yang diubah akan muncul sekali lagi |
 
-**Bila bentuk `State` berubah, naikkan `VERSION` di `seed.ts`** (sekarang 2). Tanpa itu, browser yang menyimpan data lama akan error. Menaikkannya menghapus semua perubahan demo di browser pengguna.
+**Bila bentuk `State` berubah, naikkan `VERSION` di `seed.ts`** (sekarang 3). Tanpa itu, browser yang menyimpan data lama akan error. Menaikkannya menghapus semua perubahan demo di browser pengguna.
 
 Data contoh berisi 140 anggota, 18 divisi, 117 agenda, dan 4 dokumen. Acaknya memakai benih tetap, jadi nama dan susunannya selalu sama, sedangkan tanggalnya mengikuti hari pembuatan. Bila tanggalnya sudah lewat, halaman pilih akun menawarkan mulai ulang.
 
@@ -226,7 +226,7 @@ Fungsi yang perlu diketahui:
 | Kahim, Ring 0 | Bayu, Nadia |
 | Super Admin | Farhan, Anisa |
 
-Kabid dan Kadiv divisi lain juga tersedia di halaman pilih akun. Semua nama ini karangan dan tidak berhubungan dengan pengurus asli di organogram.
+Kabid dan Kadiv divisi lain juga tersedia di halaman pilih akun. Semua nama ini karangan.
 
 ## 7. Aturan bisnis
 
@@ -273,7 +273,7 @@ stateDiagram-v2
 
 | Alamat | Isi |
 |---|---|
-| `/` | Pembuka, kabar, organogram, alumni, kajian, merchandise, Sosmas, majalah |
+| `/` | Hero, manifesto, kabar, bidang, organogram, kajian dan majalah, alumni, merchandise, Sosmas |
 | `/kabar`, `/kabar?id=` | Daftar dan isi kabar publik |
 | `/alumni`, `/katalog`, `/privasi` | Cerita alumni, merchandise, kebijakan privasi |
 
@@ -283,17 +283,21 @@ HTML publik dibuat saat build dari data contoh, lalu `live.tsx` menggantinya den
 
 | Alamat | Isi |
 |---|---|
-| `/` | Presensi yang dibuka, Today Agenda, Perlu kamu isi (3 teratas, sisanya lewat tombol), to-do, kabar, indikator |
+| `/` | Presensi yang dibuka, Today Agenda, Perlu kamu isi (3 teratas, sisanya lewat tombol), Upcoming events, to-do, kabar, indikator. Pop-up dari Biro Yudha Bumi bila sedang tayang |
 | `/jadwal`, `?tampil=bulan` | Jadwal mingguan atau bulanan, Google Calendar |
 | `/agenda/:id`, `/presensi/:id` | Detail agenda, isi presensi |
 | `/akademik`, `/akademik/tutor/:id` | Ujian, tugas, kelas, tutor, beasiswa |
-| `/hmt`, `?tab=dokumen`, `layanan`, `divisi` | Empat tab HMT |
+| `/hmt/kabar`, `/hmt/dokumen`, `/hmt/layanan`, `/hmt/divisi` | Empat halaman HMT, satu kelompok di sidebar. `/hmt` dan alamat lama `/hmt?tab=` diarahkan ke sini |
 | `/hmt/kabar/:id`, `/hmt/dokumen/:id`, `/hmt/divisi/:id`, `/hmt/apresiasi` | Isi masing-masing |
-| `/rapor`, `?tab=nilai`, `peringkat` | Kinerja, nilai diri, sepuluh teratas |
+| `/rapor`, `?tab=nilai`, `peringkat` | Kinerja, nilai diri, top 10 |
 | `/profil`, `?wajah=daftar` | Biodata, data wajah, unduh data |
 | `/anggota`, `/cari`, `/notifikasi`, `/desain`, `/papan/:divisi` | Direktori, pencarian, kotak masuk, permintaan desain, Kanban |
 
-Halaman HMT sengaja dibagi menurut keperluan anggota, bukan menurut divisi: **Kabar** untuk yang baru, **Dokumen** untuk yang wajib dibaca, **Layanan** untuk yang ingin diminta atau dicari, **Divisi** untuk mengetahui siapa mengurus apa. Fitur baru sebaiknya masuk ke salah satunya, bukan menambah tab.
+Halaman HMT sengaja dibagi menurut keperluan anggota, bukan menurut divisi: **Kabar** untuk yang baru, **Dokumen** untuk yang wajib dibaca, **Layanan** untuk yang ingin diminta atau dicari, **Divisi** untuk mengetahui siapa mengurus apa. Fitur baru sebaiknya masuk ke salah satunya, bukan menambah halaman.
+
+Sidebar punya tiga kelompok yang dipisah garis: Home, Jadwal, Akademik; lalu HMT; lalu Rapor, Direktori anggota, Permintaan desain, Papan tugas, dan Kelola. Di HP, keempat halaman HMT ada di satu tombol dan pindahnya lewat baris di atas halaman.
+
+**Upcoming events** di Home membuka detail event, daftar orang yang ikut, dan tombol daftar. Semua anggota bisa melihat nama dan angkatan peserta, tanpa NIM atau kontak.
 
 ### Kelola (`/app/kelola/...`)
 
@@ -372,10 +376,10 @@ Yang perlu diketahui soal batas Google (dicek 13 Desember 2026):
 
 Ada di landing page, datanya di [pengurus.ts](hmt-superapp/src/lib/pengurus.ts), tampilannya di [Organogram.astro](hmt-superapp/src/site/Organogram.astro). Orang yang disorot keluar dari bingkainya dan garis komandonya menyala sampai Chairman. Di layar sentuh, pimpinan timbul saat digulir dan yang lain saat diketuk. Garis putus-putus berarti koordinasi.
 
-- Foto ada di `public/pengurus/<id>.webp`, sudah tanpa latar. `<id>` sama dengan `id` di `pengurus.ts`.
-- 11 foto pimpinan tajam. 17 lainnya buram karena sumbernya kecil. Minta foto aslinya ke HMT.
-- NIM sengaja tidak ditampilkan.
-- Nama dan foto ini milik orang sungguhan dan terbuka untuk umum. Pastikan HMT sudah mendapat persetujuan mereka.
+- **Isinya sengaja contoh.** Semua nama ditulis `xx` dan fotonya siluet berhelm, karena susunan yang dipakai berasal dari kepengurusan lama. Jabatan dan garisnya dipertahankan.
+- Saat data baru siap: isi `nama` di `pengurus.ts`, taruh foto tanpa latar di `public/pengurus/<id>.webp`, lalu ubah `src` di [Orang.astro](hmt-superapp/src/site/Orang.astro) dan isi lagi teks `alt`-nya.
+- Minta persetujuan setiap orang sebelum nama dan fotonya tampil. NIM tidak ditampilkan.
+- Nama dan foto kepengurusan lama masih ada di riwayat git repo ini, walau tidak lagi dipakai situs.
 
 Susunan ini terpisah dari data demo. Nama divisi di dashboard memakai singkatan himpunan, sedangkan organogram memakai nama resmi berbahasa Inggris:
 
@@ -393,6 +397,17 @@ Susunan ini terpisah dari data demo. Nama divisi di dashboard memakai singkatan 
 | Intrakampus, Ekstrakampus | Intra-Campus, Extra-Campus Relations |
 | Badan Usaha, Sosmas, OSD | Entrepreneurship, Social & Community, Orkes Semi-Dangdut Team |
 | Yudha Bumi | Bureau of Yudha Bumi (Creative Production, Media & Marketing) |
+
+### Landing page dan gambar
+
+Susunannya di [index.astro](hmt-superapp/src/pages/index.astro), gayanya di [landing.css](hmt-superapp/src/styles/landing.css). Animasi gulir ditulis sendiri tanpa library: skrip mengisi variabel CSS `--p` (0 sampai 1) untuk setiap bagian, dan CSS yang menggerakkannya. Tanpa JavaScript atau saat pengguna meminta gerakan dikurangi, semua isi tetap terlihat.
+
+| Gambar di `public/media` | Asal |
+|---|---|
+| `berita/*` | Foto berita asli dari itb.ac.id, dengan kredit dan tautan ke artikelnya. **Minta izin ITB dan orang di foto sebelum rilis resmi** |
+| Selebihnya (hero, kristal, strata, helm, merchandise, ilustrasi kabar) | Dibuat dengan AI. Ganti foto merchandise dengan barang aslinya sebelum dijual |
+
+Enam kabar yang mencantumkan itb.ac.id itu nyata dan diringkas dengan kalimat sendiri. Kabar lain hanya contoh. Pengurus bisa memasang gambar saat menulis kabar; gambar dikecilkan di browser sebelum disimpan.
 
 ## 12. Tampilan dan gaya penulisan
 
@@ -414,11 +429,11 @@ Warna lain di berkas itu (`ink`, `mute`, `line`, `wash`, dan versi mudanya) adal
 - Dirancang untuk HP dulu. Di layar lebar, Profil ada di kiri bawah; di HP ada di ujung kanan bilah bawah. Tes memastikan 28 halaman tidak melebar di layar 360 px.
 - Status tidak boleh hanya dibedakan dengan warna. Target sentuh sekitar 44 px. Animasi mati bila pengguna meminta gerakan dikurangi.
 
-**Tulisan** memakai bahasa Indonesia sehari-hari, menyapa "kamu", dan langsung ke intinya. Pesan error menyebut apa yang salah dan apa yang harus dilakukan. Contoh: "Gulir semua halaman sampai akhir dulu."
+**Tulisan** memakai bahasa Indonesia sehari-hari dengan istilah Inggris yang memang lebih lazim: deadline, upload, download, link, file, event, top 10, login, dan status Kanban (Unassigned, Assigned, On progress, Review, Done). Jangan memaksakan padanan yang jarang dipakai seperti "tenggat" atau "lini masa". Tulisannya menyapa "kamu", dan langsung ke intinya. Pesan error menyebut apa yang salah dan apa yang harus dilakukan. Contoh: "Gulir semua halaman sampai akhir dulu."
 
 ## 13. Pengujian
 
-Hasil terakhir, 13 Desember 2026: 60 dari 60 tes unit lolos dari clone yang baru, pemeriksaan tipe tanpa error, dan 32 dari 32 tes e2e lolos di situs yang tayang.
+Hasil terakhir, 14 Desember 2026: 65 dari 65 tes unit dan 34 dari 34 tes e2e lolos, pemeriksaan tipe tanpa error.
 
 | Berkas | Yang diperiksa |
 |---|---|
@@ -438,7 +453,7 @@ Hasil terakhir, 13 Desember 2026: 60 dari 60 tes unit lolos dari clone yang baru
 
 Proyek Vercel `hmt-superapp` memakai framework Astro dan Root Directory `hmt-superapp`.
 
-**Deploy otomatis belum aktif.** Vercel menolak disambungkan ke repo, kemungkinan karena akun Vercel-nya belum terhubung ke GitHub. Pemilik proyek perlu membuka Vercel → proyek `hmt-superapp` → Settings → Git, lalu menghubungkan `owfarisz/hmt-superapp`. Setelah itu, setiap push ke `main` akan langsung tayang, jadi kerjakan perubahan di branch dan gabungkan lewat pull request.
+**Deploy otomatis belum aktif.** Aplikasi Vercel belum terpasang di akun GitHub pemilik repo. Pasang dari https://github.com/apps/vercel untuk repo ini saja, lalu buka Vercel → proyek `hmt-superapp` → Settings → Git dan hubungkan `owfarisz/hmt-superapp`. Setelah itu, setiap push ke `main` akan langsung tayang, jadi kerjakan perubahan di branch dan gabungkan lewat pull request.
 
 Sampai itu selesai, pemilik akses Vercel men-deploy dari **akar repo**, bukan dari folder aplikasi, karena Root Directory sudah diatur:
 
@@ -464,18 +479,14 @@ Commit memakai format semantik, misalnya `feat(schedule): add month view`, dalam
 - Semua data dan pemeriksaan izin ada di browser. Siapa pun bisa membaca dan mengubahnya lewat DevTools.
 - Seluruh data, termasuk nilai semua orang, ikut tersimpan di browser setiap pengguna. Tampilan hanya menyembunyikannya.
 
-### Bug yang perlu diperbaiki
+### Bug
 
-| Masalah | Letak | Saran |
-|---|---|---|
-| Menghapus agenda yang sudah punya jadwal pengesahan meninggalkan data yatim. Halaman Kelola → Dokumen kemudian akan error karena mencari agenda yang sudah tidak ada | `deleteEvent`, `admin/Dokumen.tsx` | Tolak penghapusan bila ada pengesahan. Bersihkan juga konfirmasi dan izinnya |
-| Tampilan menyebut "delapan minggu", tetapi rapor dan rekap menghitung semua agenda sejak awal. Belum terlihat karena data contoh hanya delapan minggu | `Rapor.tsx`, `admin/Kinerja.tsx` | Beri rentang tanggal ke `scoreRows` dan `allSummaries` |
-| Kabar yang dijadwalkan tidak mengirim notifikasi saat akhirnya terbit | `savePost` | Kirim dari pekerjaan terjadwal di server |
-| Pilihan angkatan 22 sampai 25 ditulis langsung di kode | `admin/Akun.tsx`, `admin/Kinerja.tsx` | Ambil dari data anggota |
-| Lokasi presensi selalu "Kampus Ganesha", koordinatnya perkiraan, dan diambil dari berkas data contoh | `AULA` di `seed.ts` | Tambah pilihan lokasi di formulir agenda |
-| Halaman privasi selalu menyebut 30 hari walau masa simpan foto diubah | `privasi.astro` | Ambil dari pengaturan |
-| Anggota hasil impor mendapat tanggal lahir palsu, 1 Januari | `importMembers` | Kosongkan, minta anggota mengisi |
-| Kontak layanan dipanggil berdasarkan urutan (`contacts[0]`, `[1]`, `[2]`) | `Akademik`, `Divisi`, `live.tsx` | Beri kunci tetap |
+Delapan bug yang sebelumnya tercatat di sini sudah diperbaiki pada 14 Desember 2026. Yang perlu diketahui dari perbaikannya:
+
+- Agenda yang dipakai pengesahan tidak bisa dihapus sampai jadwal pengesahannya dibatalkan di Kelola → Dokumen dan koprik.
+- Rapor dan rekap sekarang benar-benar menghitung delapan minggu terakhir (`eightWeeks`).
+- Kabar terjadwal memberi tahu anggota lewat `releasePosts`, yang jalan selama ada dashboard yang terbuka. Di versi asli ini menjadi pekerjaan terjadwal di server.
+- Lokasi presensi dikelola di Kelola → Sistem dan dipilih di formulir agenda. Koordinat contohnya perkiraan, jadi periksa dulu sebelum dipakai.
 
 ### Batas prototipe
 
@@ -517,10 +528,11 @@ Rancangan lengkapnya di [TRD](docs/TRD.md): Astro, React, FastAPI, Supabase (Pos
 | Presensi | `checkIn`; `openSession`, `closeSession`; `setAttendance`; `viewPhoto` | Anggota; `attendance.open`; `attendance.open` atau `review`; pemilik atau `attendance.review` |
 | Data wajah | `giveConsent`, `enrollFace`, `withdrawFace`, `purgePhotos` | Pemilik; `purgePhotos` menjadi pekerjaan terjadwal |
 | Dokumen | `markSeen`, `markRead`, `addComment`, `deleteComment`, `resolveComment` | Anggota |
-| Dokumen, pengurus | `publishDoc`, `publishRevision`, `scheduleKoprik`, `startKoprik`, `finishKoprik`, `planRatification`, `ratify` | `document.publish`; dua terakhir juga `event.manage` |
+| Dokumen, pengurus | `publishDoc`, `publishRevision`, `scheduleKoprik`, `startKoprik`, `finishKoprik`, `planRatification`, `cancelRatification`, `ratify` | `document.publish`; tiga terakhir juga `event.manage` |
 | Rapor | `object`; `addOpinion`, `adjustScore`, `answerObjection`; `saveValues`; `saveScoreSettings` | Anggota; `score.manage`; `values.manage`; `score.manage` atau pimpinan |
 | Kanban dan desain | `saveCard`, `deleteCard`; `moveCard`; `requestDesign` | `kanban.manage`; Kadiv atau penanggung jawab; anggota |
-| Kabar | `savePost`, `deletePost`; `toggleRsvp`, `addPostComment`, `deletePostComment` | `post.publish`; anggota |
+| Pop-up Home | `savePopup` | `module.manage` di Yudha Bumi |
+| Kabar | `savePost`, `deletePost`; `releasePosts` (pekerjaan terjadwal); `toggleRsvp`, `addPostComment`, `deletePostComment` | `post.publish`; anggota |
 | Data divisi | `saveItem`, `deleteItem`, `setIndicator`, `addDonation`, `reviewModule`, `answerAspiration` | `module.manage` di divisi pemiliknya |
 | Anggota | `chooseTrack`, `submitModule`, `sendAspiration`, `sendWish`, `saveProfile`, `readNotif` | Anggota |
 | Admin | `importMembers`, `setMemberStatus`, `setKelas`, `grantRole`, `addInterns`, `revokeRole`, `setDenied`, `setCapability`, `startPeriod`, `saveSettings` | `member.manage`, `role.manage`, `staff.manage`, `settings.manage` |
@@ -541,8 +553,7 @@ Alamat API yang diusulkan ada di TRD.
 
 - [ ] Hubungkan Vercel ke GitHub
 - [ ] Coba pendaftaran wajah dan presensi di beberapa HP Android dan iPhone
-- [ ] Perbaiki bug penghapusan agenda dan rentang delapan minggu
-- [ ] Minta HMT: logo, 17 foto pengurus, pengecekan ejaan nama, persetujuan tampil
+- [ ] Minta HMT: logo, nama dan foto pengurus baru beserta persetujuannya, izin memakai foto berita
 - [ ] Tunjukkan prototipe ke HMT dan kumpulkan jawaban [bagian 18](#18-keputusan-yang-masih-ditunggu)
 
 **Minggu pertama backend.** Dua hal ini bisa mengubah rancangan, jadi uji paling awal:
@@ -585,8 +596,8 @@ Pertanyaan baru yang muncul saat membuat prototipe:
 | Pertanyaan | Kondisi sekarang |
 |---|---|
 | Apakah izin yang diterima mengurangi persentase hadir? | Ya. Agenda itu tetap dihitung, labelnya saja yang menjadi "Izin" |
-| Apakah semua pengurus setuju nama dan fotonya tampil di internet? | Belum dipastikan |
-| Di mana saja titik lokasi presensi dan berapa radiusnya? | Satu titik, 150 m |
+| Apakah semua pengurus baru setuju nama dan fotonya tampil di internet? | Belum ditanyakan; sekarang siluet |
+| Di mana saja titik lokasi presensi dan berapa radiusnya? | Dua titik contoh, bisa diubah di Kelola → Sistem |
 | Kalender Google bersama: satu untuk semua, atau per divisi? | Belum diputuskan |
 
 ## 19. Resep perubahan yang sering dilakukan
@@ -598,7 +609,7 @@ Pertanyaan baru yang muncul saat membuat prototipe:
 | Menambah jenis data divisi | Tambah tipe dan isi `State` di `types.ts`, `ModuleKey` dan `MODULE_DIVISION` di `actions.ts`, skema di `admin/Data.tsx`, data di `seed.ts`, lalu naikkan `VERSION` |
 | Menambah izin | Tambah di `Perm` dan `PERM_LABEL`. Bila menempel pada divisi, tambah ke `CAPABILITIES` |
 | Menambah divisi | Tambah di `DIV` dalam `seed.ts`, buat tampilan khusus di `SPECIAL` dalam `Divisi.tsx` bila perlu, naikkan `VERSION` |
-| Mengganti pengurus | Ubah `pengurus.ts` dan taruh foto di `public/pengurus` dengan nama sesuai `id`. Tes e2e mengharapkan 28 orang |
+| Mengganti pengurus | Ikuti [bagian 11](#11-organogram). Tes e2e mengharapkan 28 orang |
 | Mengubah teks persetujuan wajah | Ubah di `FaceEnroll.tsx` dan naikkan versi di `giveConsent`. Anggota lama perlu menyetujui ulang; mekanismenya belum ada |
 
 Sebelum push: `npm test && npm run check && npm run build && npm run e2e`.

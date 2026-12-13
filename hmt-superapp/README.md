@@ -31,7 +31,7 @@ Menguji situs yang sudah tayang: `ALAMAT=https://alamat-situs npm run e2e`.
 | `src/lib/actions.ts` | Semua perubahan data. Tiap aksi memeriksa izin sendiri |
 | `src/lib/wajah.ts`, `wajah-mesin.ts` | Aturan dan mesin biometrik wajah |
 | `src/lib/ics.ts` | Pembaca ekspor Google Calendar (.zip atau .ics) |
-| `src/lib/pengurus.ts`, `public/pengurus` | Organogram 2026/2027 dan fotonya |
+| `src/lib/pengurus.ts`, `public/pengurus` | Struktur organogram; nama masih `xx` dan fotonya siluet |
 | `src/lib/seed.ts` | Data contoh, dihitung dari tanggal hari ini |
 | `src/lib/store.ts` | Penyimpanan |
 
