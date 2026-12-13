@@ -1,0 +1,7 @@
+---
+import Site from '@/layouts/Site.astro';
+import { Reader, pick } from '@/site/live';
+import { seed } from '@/lib/seed';
+const init = pick(seed());
+---
+<Site title="Kabar dan kajian · HMT-ITB"><div class="mx-auto min-h-[60dvh] max-w-[1240px] px-4 py-12 sm:px-8 lg:py-20"><Reader client:load init={init} /></div></Site>

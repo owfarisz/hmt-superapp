@@ -1,0 +1,11 @@
+---
+import Site from '@/layouts/Site.astro';
+const s: [string, string[]][] = [
+  ['Data yang dikumpulkan', ['Nama, NIM, angkatan, kelas, dan email dari daftar anggota resmi.', 'Nomor HP, tanggal lahir, dan alamat yang kamu isi sendiri.', 'Jadwal pribadi, konfirmasi kehadiran, izin, presensi, tanda baca dokumen, komentar, dan rapor.', 'Data wajah dan lokasi saat presensi, hanya bila kamu menyetujuinya.']],
+  ['Siapa yang bisa melihat', ['NIM, email, tanggal lahir, nomor HP, dan alamat tertutup bagi anggota lain sampai kamu membukanya.', 'Rapor kehadiran dilihat olehmu, petugas MSDA, dan Kabid untuk stafnya. Pimpinan hanya melihat rekap.', 'Nilai diri hanya dilihat olehmu dan petugas PSDA.', 'Foto presensi hanya bisa dibuka petugas presensi, dan setiap pembukaan dicatat.']],
+  ['Data wajah', ['Persetujuannya terpisah dan boleh ditolak tanpa sanksi. Presensi lewat petugas selalu tersedia.', 'Foto presensi dihapus otomatis setelah 30 hari.', 'Menarik persetujuan di halaman Profil menghapus pola wajah dan foto saat itu juga.', 'Hasil pencocokan yang meragukan selalu ditinjau manusia.']],
+  ['Hakmu', ['Mengunduh semua datamu dari halaman Profil.', 'Meminta perbaikan atau penghapusan, yang dilayani paling lambat 3 x 24 jam.', 'Mengajukan keberatan atas nilai dan hasil presensi.', 'Mendapat pemberitahuan tertulis paling lambat 3 x 24 jam bila terjadi kebocoran data.']],
+  ['Lokasi penyimpanan', ['Pada versi resmi, database direncanakan berada di Singapura. Persetujuan pemindahan data ke luar negeri akan diminta saat pendaftaran.', 'Pada prototipe ini, semua data hanya tersimpan di browser yang kamu pakai dan tidak dikirim ke server.']],
+];
+---
+<Site title="Kebijakan privasi · HMT-ITB"><div class="mx-auto max-w-[820px] px-4 py-12 sm:px-8 lg:py-20"><h1 class="display text-[38px] sm:text-[52px]">Kebijakan privasi</h1><p class="mt-4 text-lg text-mute">Rancangan untuk prototipe. Versi resmi perlu disetujui HMT sebelum dipakai dengan data anggota.</p>{s.map(([t, l]) => <section class="mt-9"><h2 class="head text-2xl">{t}</h2><ul class="mt-3 list-disc space-y-2 pl-5 text-[17px]">{l.map((x) => <li>{x}</li>)}</ul></section>)}</div></Site>

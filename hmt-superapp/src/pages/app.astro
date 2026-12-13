@@ -1,0 +1,9 @@
+---
+import Base from '@/layouts/Base.astro';
+import App from '@/app/App';
+---
+<Base title="Dashboard · HMT-ITB" description="Dashboard anggota HMT-ITB.">
+  <App client:only="react"><div slot="fallback" role="status" class="grid min-h-dvh place-items-center bg-r600 font-semibold text-white">Memuat dashboard...</div></App>
+  <noscript><p class="p-6">Dashboard membutuhkan JavaScript. Aktifkan JavaScript di browser, lalu muat ulang halaman.</p></noscript>
+  <script is:inline>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});</script>
+</Base>

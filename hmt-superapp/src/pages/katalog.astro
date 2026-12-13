@@ -1,0 +1,7 @@
+---
+import Site from '@/layouts/Site.astro';
+import { Catalog, pick } from '@/site/live';
+import { seed } from '@/lib/seed';
+const init = pick(seed());
+---
+<Site title="Merchandise · HMT-ITB"><div class="mx-auto min-h-[60dvh] max-w-[1240px] px-4 py-12 sm:px-8 lg:py-20"><h1 class="display text-[38px] sm:text-[52px]">Merchandise himpunan</h1><p class="mt-4 max-w-[54ch] text-lg text-mute">Pemesanan dan pembayaran dilakukan lewat WhatsApp Badan Usaha.</p><div class="mt-10"><Catalog client:load init={init} full /></div></div></Site>

@@ -1,0 +1,7 @@
+---
+import Site from '@/layouts/Site.astro';
+import { AlumniList, pick } from '@/site/live';
+import { seed } from '@/lib/seed';
+const init = pick(seed());
+---
+<Site title="Cerita alumni · HMT-ITB"><div class="mx-auto min-h-[60dvh] max-w-[1240px] px-4 py-12 sm:px-8 lg:py-20"><h1 class="display text-[38px] sm:text-[52px]">Cerita alumni</h1><p class="mt-4 max-w-[54ch] text-lg text-mute">Hasil wawancara Divisi Ekstrakampus. Setiap cerita dimuat dengan izin orangnya.</p><div class="mt-6"><AlumniList client:load init={init} full /></div></div></Site>
