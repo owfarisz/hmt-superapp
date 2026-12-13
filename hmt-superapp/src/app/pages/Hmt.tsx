@@ -4,34 +4,31 @@ import { Link } from 'react-router';
 import { STAGE_LABEL, currentVersion, divName, docStage, postsFor, readers, receiptOf, unread } from '@/lib/selectors';
 import { BIDANG } from '@/lib/permissions';
 import type { Doc, Post } from '@/lib/types';
-import { DAYS, clock, dateKey, fmtDateTime, fmtMonth, fmtShort, monthKey, weekday } from '@/lib/time';
+import { fmtDateTime, fmtMonth, monthKey } from '@/lib/time';
 
 import { useMe } from '../me';
 import { PostRow } from '../ui/PostCard';
-import { Bar, Chip, Empty, LinkButton, Page, Tabs, cx, useTab } from '../ui/kit';
+import { Bar, Chip, Empty, LinkButton, Page, cx } from '../ui/kit';
 
-type Tab = 'kabar' | 'dokumen' | 'layanan' | 'divisi';
-const SUB: Record<Tab, string> = { kabar: 'Yang baru dan yang bisa kamu ikuti.', dokumen: 'Dokumen resmi, dari tahap membaca sampai disahkan.', layanan: 'Cari berdasarkan keperluanmu, tidak perlu tahu divisinya.', divisi: 'Siapa mengurus apa di himpunan.' };
-export default function Hmt() {
-  const { s, id, can } = useMe(); const [tab, setTab] = useTab<Tab>('kabar');
-  return <Page title="HMT" sub={SUB[tab]} actions={can('document.publish') && tab === 'dokumen' && <LinkButton to="/kelola/dokumen" variant="primary" icon={FilePlus2}>Kelola dokumen</LinkButton>}>
-    <Tabs label="Bagian HMT" value={tab} onChange={setTab} items={[['kabar', 'Kabar'], ['dokumen', 'Dokumen', unread(s, id).length], ['layanan', 'Layanan'], ['divisi', 'Divisi']]} />
-    {tab === 'kabar' ? <Kabar /> : tab === 'dokumen' ? <Dokumen /> : tab === 'layanan' ? <Layanan /> : <Divisi />}
+export type Bagian = 'kabar' | 'dokumen' | 'layanan' | 'divisi';
+const INFO: Record<Bagian, [string, string]> = { kabar: ['Kabar', 'Berita, kajian, dan pengumuman himpunan.'], dokumen: ['Dokumen', 'Dokumen resmi, dari tahap membaca sampai disahkan.'], layanan: ['Layanan', 'Cari berdasarkan keperluanmu, tidak perlu tahu divisinya.'], divisi: ['Divisi', 'Siapa mengurus apa di himpunan.'] };
+/** Di layar lebar keempat bagian ada di sidebar. Di HP pindahnya lewat baris di atas, karena bilah bawah hanya muat satu tombol HMT. */
+export default function Hmt({ bagian }: { bagian: Bagian }) {
+  const { s, id, can } = useMe(), n = unread(s, id).length;
+  return <Page title={INFO[bagian][0]} sub={INFO[bagian][1]} actions={can('document.publish') && bagian === 'dokumen' && <LinkButton to="/kelola/dokumen" variant="primary" icon={FilePlus2}>Kelola dokumen</LinkButton>}>
+    <nav aria-label="Bagian HMT" className="scroll-x -mx-4 mb-5 flex gap-1 border-b border-line px-4 sm:mx-0 sm:px-0 lg:hidden">{(Object.keys(INFO) as Bagian[]).map((b) => <Link key={b} to={`/hmt/${b}`} aria-current={b === bagian ? 'page' : undefined} className={cx('relative inline-flex min-h-11 items-center whitespace-nowrap px-3 text-[15px] font-semibold', b === bagian ? 'text-r600 after:absolute after:inset-x-2 after:-bottom-px after:h-[3px] after:rounded-t after:bg-r500' : 'text-mute')}>{INFO[b][0]}{b === 'dokumen' && n > 0 && <span className="num ml-1.5 rounded-full bg-r50 px-1.5 py-0.5 text-xs text-r600">{n}</span>}</Link>)}</nav>
+    {bagian === 'kabar' ? <Kabar /> : bagian === 'dokumen' ? <Dokumen /> : bagian === 'layanan' ? <Layanan /> : <Divisi />}
   </Page>;
 }
 const Judul = ({ children, n }: { children: ReactNode; n?: number }) => <h2 className="head mb-3 text-lg">{children}{n !== undefined && <span className="num ml-2 font-normal text-mute">{n}</span>}</h2>;
 
-// ── Kabar: yang punya tanggal dipisah dari yang cukup dibaca ──────
-const JENIS: [string, string, Post['category'][]][] = [['', 'Semua', []], ['himpunan', 'Himpunan', ['kabar', 'internalisasi', 'konser', 'video']], ['kajian', 'Kajian', ['kajian']], ['ikut', 'Kegiatan dan lomba', ['kegiatan', 'lomba', 'olahraga', 'sosial']]];
+// ── Kabar ─────────────────────────────────────────────────────────
+const JENIS: [string, string, Post['category'][]][] = [['', 'Semua', []], ['himpunan', 'Himpunan', ['kabar', 'internalisasi', 'konser', 'video']], ['kajian', 'Kajian', ['kajian']], ['ikut', 'Event dan lomba', ['kegiatan', 'lomba', 'olahraga', 'sosial']]];
 function Kabar() {
-  const { s, id } = useMe(); const [j, setJ] = useState(''); const kini = new Date().toISOString(), semua = postsFor(s, id), ikut = semua.filter((p) => p.when && p.when > kini).sort((a, b) => a.when!.localeCompare(b.when!)), jenis = JENIS.find((x) => x[0] === j)![2], baca = semua.filter((p) => !ikut.includes(p) && (!j || jenis.includes(p.category)));
-  return <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-    <section className="min-w-0 max-lg:order-2"><Judul>Kabar terbaru</Judul>
-      <div role="group" aria-label="Jenis kabar" className="scroll-x -mx-4 flex gap-1.5 px-4 sm:mx-0 sm:px-0">{JENIS.map(([k, t]) => <button key={k} type="button" aria-pressed={j === k} onClick={() => setJ(k)} className={cx('min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors', j === k ? 'border-r600 bg-r600 text-white' : 'border-line bg-white hover:bg-r25')}>{t}</button>)}</div>
-      <div className="mt-1 divide-y divide-line">{baca.map((p) => <PostRow key={p.id} s={s} p={p} />)}</div>{!baca.length && <div className="mt-3"><Empty>Belum ada kabar jenis ini.</Empty></div>}</section>
-    {ikut.length > 0 && <aside className="min-w-0 max-lg:order-1"><Judul>Bisa kamu ikuti</Judul><ul className="gap-2 max-lg:scroll-x max-lg:-mx-4 max-lg:flex max-lg:snap-x max-lg:scroll-px-4 max-lg:px-4 max-lg:sm:mx-0 max-lg:sm:px-0 lg:space-y-2">{ikut.map((p) => { const k = dateKey(p.when!), sisa = p.rsvp && Math.max(0, p.rsvp.quota - s.rsvps.filter((r) => r.postId === p.id).length), sudah = s.rsvps.some((r) => r.postId === p.id && r.memberId === id);
-      return <li key={p.id} className="max-lg:w-[min(300px,82%)] max-lg:shrink-0 max-lg:snap-start"><Link to={`/hmt/kabar/${p.id}`} className="group flex h-full gap-3.5 rounded-panel border border-line bg-white p-3 transition-colors hover:border-r200 hover:bg-r25"><span className="grid w-14 shrink-0 place-content-center rounded-xl bg-r50 py-2 text-center leading-none text-r600"><span className="text-xs font-semibold">{DAYS[weekday(k)].slice(0, 3)}</span><span className="num display my-1 text-2xl">{Number(k.slice(8))}</span><span className="text-xs font-semibold">{fmtShort(k).split(' ')[1]}</span></span><span className="min-w-0 self-center"><span className="block font-semibold leading-snug group-hover:text-r500">{p.title}</span><span className="num mt-0.5 block text-sm text-mute">{clock(p.when!)}{p.where && `, ${p.where}`}</span>{p.rsvp && <span className={cx('mt-0.5 block text-sm font-semibold', sudah ? 'text-navy' : 'text-r600')}>{sudah ? 'Kamu sudah terdaftar' : sisa ? `${sisa} kursi tersisa` : 'Kuota penuh'}</span>}</span></Link></li>; })}</ul></aside>}
-  </div>;
+  const { s, id } = useMe(); const [j, setJ] = useState(''); const jenis = JENIS.find((x) => x[0] === j)![2], baca = postsFor(s, id).filter((p) => !j || jenis.includes(p.category));
+  return <section className="max-w-[820px]">
+    <div role="group" aria-label="Jenis kabar" className="scroll-x -mx-4 flex gap-1.5 px-4 sm:mx-0 sm:px-0">{JENIS.map(([k, t]) => <button key={k} type="button" aria-pressed={j === k} onClick={() => setJ(k)} className={cx('min-h-10 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors', j === k ? 'border-r600 bg-r600 text-white' : 'border-line bg-white hover:bg-r25')}>{t}</button>)}</div>
+    <div className="mt-1 divide-y divide-line">{baca.map((p) => <PostRow key={p.id} s={s} p={p} />)}</div>{!baca.length && <div className="mt-3"><Empty>Belum ada kabar jenis ini.</Empty></div>}</section>;
 }
 
 // ── Dokumen: dikelompokkan menurut apa yang perlu kamu lakukan ────

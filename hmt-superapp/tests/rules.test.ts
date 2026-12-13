@@ -32,7 +32,7 @@ test('jarak dan hasil presensi foto', () => {
   expect(photoVerdict('ragu', 1, 1, geo).status).toBe('ditinjau'); expect(photoVerdict('tidak', 1, 1, geo).status).toBe('ditinjau');
 });
 test('jumlah nilai diri per angkatan', () => expect([25, 24, 23, 22].map((a) => valuesFor(a, 25).length)).toEqual([6, 8, 10, 11]));
-test('tautan aman', () => {
+test('link aman', () => {
   expect(safeUrl('javascript:alert(1)')).toBeNull(); expect(safeUrl('data:text/html,x')).toBeNull(); expect(safeUrl('drive.google.com/a')).toBe('https://drive.google.com/a');
   expect(waLink('0812-3456', 'hai & halo')).toBe('https://wa.me/628123456?text=hai%20%26%20halo');
 });

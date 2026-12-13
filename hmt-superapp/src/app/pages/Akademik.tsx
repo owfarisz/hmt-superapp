@@ -1,6 +1,6 @@
 import { ChevronRight, ExternalLink, MessageCircle, Pin } from 'lucide-react';
 import { Link } from 'react-router';
-import { agenda, todos } from '@/lib/selectors';
+import { agenda, contact, todos } from '@/lib/selectors';
 import { waLink } from '@/lib/rules';
 import { dispatch } from '@/lib/store';
 import { toggleTodo } from '@/lib/actions';
@@ -10,7 +10,7 @@ import { BareSelect, Chip, Empty, Ext, List, Page, Panel, Tabs, cx, run, useTab 
 
 export default function Akademik() {
   const { s, id, me } = useMe(); const [tab, setTab] = useTab<'ringkasan' | 'tutor' | 'beasiswa'>('ringkasan'); const [ang, setAng] = useTab<string>(String(me.angkatan), 'angkatan'); const today = dateKey(), now = new Date().toISOString();
-  const classes = agenda(s, id, today, addDays(today, 6)).filter((x) => x.source === 'kuliah').slice(0, 6), exams = agenda(s, id, today, addDays(today, 60)).filter((x) => x.source === 'ujian'), tasks = todos(s, id).filter((x) => x.from === 'kesra'), help = s.settings.contacts[0];
+  const classes = agenda(s, id, today, addDays(today, 6)).filter((x) => x.source === 'kuliah').slice(0, 6), exams = agenda(s, id, today, addDays(today, 60)).filter((x) => x.source === 'ujian'), tasks = todos(s, id).filter((x) => x.from === 'kesra'), help = contact(s, 'kesra');
   const mineCourses = new Set(s.courses.filter((c) => c.angkatan === me.angkatan).map((c) => c.id)), soon = s.tutorials.filter((t) => t.start > now && mineCourses.has(t.courseId)).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 3), courses = s.courses.filter((c) => c.angkatan === Number(ang));
   return (
     <Page title="Akademik" sub={`Kelas ${me.kelas}, angkatan ${me.angkatan}. Diisi oleh Kesra.`}>
@@ -19,7 +19,7 @@ export default function Akademik() {
       <Tabs label="Akademik" value={tab} onChange={setTab} items={[['ringkasan', 'Ringkasan'], ['tutor', 'Pusat tutorial'], ['beasiswa', 'Beasiswa', s.scholarships.length]]} />
       {tab === 'ringkasan' && <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Ujian terdekat">{exams.length ? <List>{exams.map((x) => { const n = Math.round((Date.parse(x.start) - Date.now()) / 864e5); return <li key={x.key} className="flex items-center gap-4 py-3"><span className={cx('grid w-14 shrink-0 place-items-center rounded-xl py-1.5', n <= 10 ? 'bg-r500 text-white' : 'bg-r50 text-r600')}><span className="num head text-xl leading-none">{n}</span><span className="text-xs font-medium">hari</span></span><div><p className="font-semibold">{x.title}</p><p className="text-sm text-mute">{fmtDay(x.start)}, {clock(x.start)}, {x.location}</p></div></li>; })}</List> : <Empty>Belum ada jadwal ujian.</Empty>}</Panel>
-        <div className="space-y-5"><Panel title="Tugas dari Kesra">{tasks.length ? <List>{tasks.map((t) => <li key={t.id}><label className="flex cursor-pointer items-start gap-3 py-3"><input type="checkbox" checked={t.done} onChange={() => run(() => dispatch(toggleTodo, t.id))} className="mt-0.5 size-5 shrink-0 accent-r500" /><span><span className={cx('block font-semibold', t.done && 'text-mute line-through')}>{t.title}</span><span className="block text-sm text-mute">{t.note} Tenggat {relDay(t.due!)}, {clock(t.due!)}.</span></span></label></li>)}</List> : <Empty>Tidak ada tugas untuk angkatanmu.</Empty>}</Panel>
+        <div className="space-y-5"><Panel title="Tugas dari Kesra">{tasks.length ? <List>{tasks.map((t) => <li key={t.id}><label className="flex cursor-pointer items-start gap-3 py-3"><input type="checkbox" checked={t.done} onChange={() => run(() => dispatch(toggleTodo, t.id))} className="mt-0.5 size-5 shrink-0 accent-r500" /><span><span className={cx('block font-semibold', t.done && 'text-mute line-through')}>{t.title}</span><span className="block text-sm text-mute">{t.note} Deadline {relDay(t.due!)}, {clock(t.due!)}.</span></span></label></li>)}</List> : <Empty>Tidak ada tugas untuk angkatanmu.</Empty>}</Panel>
           <Panel title="Tutor berikutnya">{soon.length ? <List>{soon.map((t) => <li key={t.id}><Link to={`/akademik/tutor/${t.courseId}`} className="block py-3 hover:text-r500"><span className="block font-semibold">{t.title}</span><span className="text-sm text-mute">{fmtDateTime(t.start)} dengan {t.tutor}</span></Link></li>)}</List> : <Empty>Belum ada tutor terjadwal.</Empty>}</Panel></div>
         <Panel title="Kelas minggu ini" className="lg:col-span-2" action={<Link to="/jadwal" className="link text-sm">Jadwal lengkap</Link>}>{classes.length ? <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{classes.map((x) => <li key={x.key} className={cx('rounded-xl bg-navy50 px-3.5 py-3 text-navy', x.cancelled && 'opacity-60')}><p className={cx('font-semibold', x.cancelled && 'line-through')}>{x.title}</p><p className="text-sm">{relDay(x.start)}, {clock(x.start)}, {x.location}</p>{x.note && <p className="text-sm font-semibold">{x.note}</p>}</li>)}</ul> : <Empty>Tidak ada kelas dalam tujuh hari ke depan.</Empty>}</Panel>
       </div>}

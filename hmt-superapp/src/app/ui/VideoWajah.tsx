@@ -40,11 +40,11 @@ export function VideoWajah({ langkah, onSelesai }: { langkah: Langkah[]; onSeles
   const l = langkah[Math.min(sesi.ke, langkah.length - 1)], Ikon = IKON[l], K = 2 * Math.PI * 47, tiap = K / langkah.length;
   return <div className="text-center">
     <div className="relative mx-auto aspect-square w-full max-w-[300px]">
-      <div className="absolute inset-[5%] overflow-hidden rounded-full bg-ink"><video ref={video} muted playsInline className={cx('size-full -scale-x-100 object-cover transition-opacity', tahap !== 'jalan' && 'opacity-40')} aria-label="Pratinjau kamera" />{tahap === 'gagal' && <CameraOff className="absolute inset-0 m-auto size-10 text-white/80" aria-hidden />}</div>
+      <div className="absolute inset-[5%] overflow-hidden rounded-full bg-ink"><video ref={video} muted playsInline className={cx('size-full -scale-x-100 object-cover transition-opacity', tahap !== 'jalan' && 'opacity-40')} aria-label="Preview kamera" />{tahap === 'gagal' && <CameraOff className="absolute inset-0 m-auto size-10 text-white/80" aria-hidden />}</div>
       <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90" aria-hidden>{langkah.map((_, i) => <circle key={i} cx="50" cy="50" r="47" fill="none" strokeWidth="3" strokeLinecap="round" strokeDasharray={`${tiap - 5} ${K}`} strokeDashoffset={-(i * tiap + 2.5)} className={cx('transition-[stroke] duration-300', tahap === 'hitung' || i < sesi.ke ? 'stroke-navy' : i === sesi.ke && tahap === 'jalan' ? 'stroke-yellow' : 'stroke-line')} />)}</svg>
     </div>
     <div aria-live="polite" className="mt-4 min-h-[68px]">
-      {tahap === 'muat' ? <><p className="head text-lg">Menyiapkan kamera</p><p className="text-sm text-mute">Pertama kali perlu mengunduh pembaca wajah, sekitar 20 MB.</p></>
+      {tahap === 'muat' ? <><p className="head text-lg">Menyiapkan kamera</p><p className="text-sm text-mute">Pertama kali perlu men-download pembaca wajah, sekitar 20 MB.</p></>
         : tahap === 'jalan' ? <><p className="head flex items-center justify-center gap-2 text-xl"><Ikon className="size-6 text-r500" aria-hidden />{sesi.ke === langkah.length - 1 && langkah.length > 1 ? 'Terakhir, lihat lurus lagi' : PERINTAH[l]}</p><p className={cx('mt-0.5 text-sm', pesan ? 'font-semibold text-r600' : 'text-mute')}>{pesan ?? `Langkah ${sesi.ke + 1} dari ${langkah.length}`}</p></>
         : tahap === 'hitung' ? <p className="head text-lg">Selesai</p> : <div className="space-y-3 text-left"><Note tone="red">{galat}</Note><Button icon={RefreshCw} className="w-full" onClick={() => setCoba(coba + 1)}>Coba lagi</Button></div>}
     </div>

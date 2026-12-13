@@ -107,6 +107,7 @@ export interface Post {
   id: Id; divisionId: Id; category: PostCategory; title: string; body: string; links: { label: string; url: string }[];
   public: boolean; publishAt: string; by: Id; angkatan: number[]; pinned?: boolean;
   rsvp?: { quota: number; deadline: string }; when?: string; where?: string;
+  image?: string; /** Nama pemilik foto. */ credit?: string; /** Terjadwal dan belum dikabarkan ke anggota. */ pending?: boolean;
 }
 export interface PostComment { id: Id; postId: Id; memberId: Id; body: string; at: string }
 export interface Rsvp { postId: Id; memberId: Id; at: string }
@@ -125,8 +126,8 @@ export interface Expert { id: Id; name: string; angkatan: number; categories: st
 export interface LombaRef { id: Id; title: string; category: string; description: string; url: string }
 export interface Sop { id: Id; divisionId: Id; title: string; body: string; updatedAt: string }
 export interface Alumni { id: Id; name: string; angkatan: number; institution: string; role: string; story: string; message: string; consent: boolean; public: boolean }
-export interface CatalogItem { id: Id; name: string; price: number; variants: string; description: string; color: string; public: boolean; preorder: string }
-export interface Campaign { id: Id; title: string; description: string; target: number; unit: string; deadline: string; public: boolean; contact: string; entries: { id: Id; at: string; amount: number; note: string }[] }
+export interface CatalogItem { id: Id; name: string; price: number; variants: string; description: string; color: string; public: boolean; preorder: string; image?: string }
+export interface Campaign { id: Id; title: string; description: string; target: number; unit: string; deadline: string; public: boolean; contact: string; image?: string; entries: { id: Id; at: string; amount: number; note: string }[] }
 export interface Practice { id: Id; title: string; start: string; location: string; note: string }
 export interface Magazine { id: Id; title: string; year: string; about: string; url: string; public: boolean }
 export interface Aspiration { id: Id; period: string; type: 'bulanan' | 'isu'; issue?: string; memberId?: Id; body: string; status: 'masuk' | 'dibahas' | 'ditindaklanjuti'; response?: string; date: string }
@@ -138,9 +139,12 @@ export interface Wish { id: Id; memberId: Id; from: Id; body: string; at: string
 export interface Notif { id: Id; to: 'all' | Id[]; title: string; body: string; href: string; at: string; readBy: Id[] }
 export interface Audit { id: Id; at: string; by: Id | 'sistem'; action: string; object: string; before?: string; after?: string; reason?: string }
 
+/** Pop-up yang muncul saat anggota membuka Home. Diisi Biro Yudha Bumi, mati secara bawaan. */
+export interface Popup { on: boolean; title: string; body: string; image?: string; url?: string; label?: string; at: string }
+export type ContactKey = 'kesra' | 'pmb' | 'bu';
 export interface Settings {
-  score: ScoreSettings; minReadSeconds: number; photoDays: number; popup: boolean;
-  contacts: { label: string; phone: string }[];
+  score: ScoreSettings; minReadSeconds: number; photoDays: number;
+  contacts: { key: ContactKey; label: string; phone: string }[]; /** Lokasi yang bisa dipilih untuk presensi foto. */ places: Geo[];
 }
 
 export interface State {
@@ -160,5 +164,5 @@ export interface State {
   experts: Expert[]; lombaRefs: LombaRef[]; sops: Sop[]; alumni: Alumni[]; catalog: CatalogItem[]; campaigns: Campaign[];
   practices: Practice[]; magazines: Magazine[]; aspirations: Aspiration[]; aspirationDone: Record<string, Id[]>;
   senatorAgendas: SenatorAgenda[]; finances: Finance[]; awards: Award[]; wishes: Wish[];
-  notifs: Notif[]; audits: Audit[]; settings: Settings;
+  notifs: Notif[]; audits: Audit[]; settings: Settings; popup: Popup;
 }

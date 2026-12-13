@@ -1,4 +1,4 @@
-import type { Doc, DocVersion, EventKind, HEvent, Id, Member, Metric, State } from './types';
+import type { ContactKey, Doc, DocVersion, EventKind, HEvent, Id, Member, Metric, State } from './types';
 import { can, canSeeConfirmations, divisionsOf, rolesOf } from './permissions';
 import { occurrences, points, quorum, targets, windowState, type Occurrence } from './rules';
 import { addDays, dateKey, monday } from './time';
@@ -8,6 +8,10 @@ export const nameOf = (s: State, id?: Id) => memberOf(s, id)?.name ?? (id === 's
 export const divisionOf = (s: State, id?: Id) => s.divisions.find((d) => d.id === id);
 export const divName = (s: State, id?: Id) => divisionOf(s, id)?.name ?? '';
 export const active = (s: State) => s.members.filter((m) => m.status === 'aktif');
+export const angkatans = (s: State) => [...new Set(s.members.map((m) => m.angkatan))].sort((a, b) => b - a);
+export const contact = (s: State, key: ContactKey) => s.settings.contacts.find((c) => c.key === key);
+/** Awal rentang "delapan minggu terakhir" yang dipakai rapor dan rekap. */
+export const eightWeeks = () => addDays(dateKey(), -56);
 export const youngest = (s: State) => Math.max(...s.members.map((m) => m.angkatan));
 
 export const required = (s: State, e: HEvent): Member[] => active(s).filter((m) => targets(e.target, m, divisionsOf(s, m.id)));
@@ -120,7 +124,9 @@ export function kpi(s: State, divisionId: Id) {
 export const isLive = (p: { publishAt: string }) => Date.parse(p.publishAt) <= Date.now();
 export const postsFor = (s: State, memberId: Id | null) => { const m = memberOf(s, memberId ?? undefined); return s.posts.filter((p) => isLive(p) && (m ? p.public || p.angkatan.length === 0 || p.angkatan.includes(m.angkatan) : p.public)).sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || b.publishAt.localeCompare(a.publishAt)); };
 export const raised = (c: { entries: { amount: number }[] }) => c.entries.reduce((a, e) => a + e.amount, 0);
-export const birthdays = (s: State, key = dateKey()) => active(s).filter((m) => m.visibility.birth && m.birth.slice(5) === key.slice(5));
+/** Kegiatan yang belum lewat, yang paling dekat lebih dulu. */
+export const upcoming = (s: State, memberId: Id) => { const now = new Date().toISOString(); return postsFor(s, memberId).filter((p) => p.when && p.when > now).sort((a, b) => a.when!.localeCompare(b.when!)); };
+export const birthdays = (s: State, key = dateKey()) => active(s).filter((m) => m.visibility.birth && m.birth && m.birth.slice(5) === key.slice(5));
 
 export const notifsOf = (s: State, id: Id) => s.notifs.filter((n) => n.to === 'all' || n.to.includes(id)).sort((a, b) => b.at.localeCompare(a.at));
 

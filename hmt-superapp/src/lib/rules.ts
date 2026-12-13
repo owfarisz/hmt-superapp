@@ -80,7 +80,7 @@ export const valuesFor = (angkatan: number, youngest: number) => {
 export const waLink = (phone: string, text: string) =>
   `https://wa.me/${phone.replace(/\D/g, '').replace(/^0/, '62')}?text=${encodeURIComponent(text)}`;
 
-/** Hanya http(s); selain itu ditolak agar javascript: tidak pernah jadi tautan. */
+/** Hanya http(s); selain itu ditolak agar javascript: tidak pernah jadi link. */
 export const safeUrl = (raw: string): string | null => {
   const s = raw.trim(); if (!s) return null;
   try { const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch { return null; }

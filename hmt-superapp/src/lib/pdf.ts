@@ -1,9 +1,9 @@
 import { UserError } from './store';
-/** Ambil teks PDF per halaman dan per baris di browser. Berkas tidak dikirim ke mana pun. */
+/** Ambil teks PDF per halaman dan per baris di browser. File tidak dikirim ke mana pun. */
 export async function readPdf(file: File): Promise<string[][]> {
   if (file.size > 15e6) throw new UserError('Ukuran PDF maksimal 15 MB.');
   const pdfjs = await import('pdfjs-dist'); pdfjs.GlobalWorkerOptions.workerSrc = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
-  let doc; try { doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise; } catch { throw new UserError('Berkas ini tidak bisa dibaca sebagai PDF. Ekspor ulang dokumennya ke PDF.'); }
+  let doc; try { doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise; } catch { throw new UserError('File ini tidak bisa dibaca sebagai PDF. Ekspor ulang dokumennya ke PDF.'); }
   if (doc.numPages > 60) throw new UserError('Di prototipe, dokumen dibatasi 60 halaman.');
   const pages: string[][] = [];
   for (let n = 1; n <= doc.numPages; n++) {

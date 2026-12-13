@@ -1,4 +1,4 @@
-import { Bell, BookOpenText, CalendarDays, EllipsisVertical, GraduationCap, House, Kanban, LogOut, Palette, Search, SlidersHorizontal, UserRound, UsersRound, ChartNoAxesColumn, Globe } from 'lucide-react';
+import { Bell, BookOpenText, CalendarDays, Files, HandHelping, Megaphone, Network, EllipsisVertical, GraduationCap, House, Kanban, LogOut, Palette, Search, SlidersHorizontal, UserRound, UsersRound, ChartNoAxesColumn, Globe } from 'lucide-react';
 import * as DM from '@radix-ui/react-dropdown-menu';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
@@ -21,13 +21,14 @@ export default function Shell({ children }: { children: ReactNode }) {
   const fresh = notifsOf(s, id).filter((n) => !n.readBy.includes(id)).length;
   const todo = openSessions(s, id).filter((x) => !recordOf(s, x.session.id, id)).length + pendingConfirmations(s, id).length, docs = unread(s, id).length;
   const main = [
-    { to: '/', label: 'Home', icon: House, n: todo }, { to: '/jadwal', label: 'Jadwal', icon: CalendarDays }, { to: '/akademik', label: 'Akademik', icon: GraduationCap }, { to: '/hmt', label: 'HMT', icon: BookOpenText, n: docs },
+    { to: '/', label: 'Home', icon: House, n: todo }, { to: '/jadwal', label: 'Jadwal', icon: CalendarDays }, { to: '/akademik', label: 'Akademik', icon: GraduationCap },
   ];
+  const hmt = [{ to: '/hmt/kabar', label: 'Kabar', icon: Megaphone }, { to: '/hmt/dokumen', label: 'Dokumen', icon: Files, n: docs }, { to: '/hmt/layanan', label: 'Layanan', icon: HandHelping }, { to: '/hmt/divisi', label: 'Divisi', icon: Network }];
   // Di layar lebar Profil ada di pojok kiri bawah. Di HP tetap di ujung kanan bilah bawah.
-  const bawah = [...main, { to: '/profil', label: 'Profil', icon: UserRound }];
+  const bawah = [...main, { to: '/hmt', label: 'HMT', icon: BookOpenText, n: docs }, { to: '/profil', label: 'Profil', icon: UserRound }];
   const more = [{ to: '/rapor', label: 'Rapor', icon: ChartNoAxesColumn }, { to: '/anggota', label: 'Direktori anggota', icon: UsersRound }, { to: '/desain', label: 'Permintaan desain', icon: Palette }, ...(divisions.length ? [{ to: '/papan', label: 'Papan tugas', icon: Kanban }] : []), ...(officer ? [{ to: '/kelola', label: 'Kelola', icon: SlidersHorizontal }] : [])];
   const side = (x: { to: string; label: string; icon: typeof House; n?: number }) => (
-    <NavLink key={x.to} to={x.to} end={x.to === '/'} className={({ isActive }) => cx('flex min-h-11 items-center gap-3 rounded-control px-3 font-medium transition-colors', isActive ? 'bg-white text-r600' : 'text-white/90 hover:bg-white/12')}>
+    <NavLink key={x.to} to={x.to} end={x.to === '/'} className={({ isActive }) => cx('flex min-h-10 items-center gap-3 rounded-control px-3 font-medium transition-colors', isActive ? 'bg-white text-r600' : 'text-white/90 hover:bg-white/12')}>
       {({ isActive }) => <><x.icon className="size-[19px] shrink-0" aria-hidden />{x.label}{!!x.n && <span className={cx('num ml-auto rounded-full px-2 text-[13px] font-bold', isActive ? 'bg-r50 text-r600' : 'bg-yellow text-ink')}>{x.n}<span className="sr-only"> belum dikerjakan</span></span>}</>}
     </NavLink>
   );
@@ -39,10 +40,14 @@ export default function Shell({ children }: { children: ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-hidden bg-r600 text-white lg:flex">
         <div className="flex items-center justify-between gap-2 pt-5 pr-3 pb-4 pl-5"><Link to="/" className="flex min-h-11 items-center gap-2.5"><Mark className="size-9" light /><span className="display text-xl">HMT-ITB</span></Link><Inbox n={fresh} /></div>
         <Link to="/cari" className="mx-3 mb-3 flex min-h-11 items-center gap-3 rounded-control bg-white/12 px-3 text-white/85 hover:bg-white/20"><Search className="size-[18px]" aria-hidden />Cari</Link>
-        <nav aria-label="Menu utama" className="space-y-0.5 px-3">{main.map(side)}</nav>
-        <div className="mx-6 my-3 h-px bg-white/20" />
-        <nav aria-label="Menu lain" className="min-h-0 space-y-0.5 overflow-y-auto px-3">{more.map(side)}</nav>
-        <div className="mt-auto"><div className="flex items-center gap-1 px-3 pt-3 pb-1"><NavLink to="/profil" className={({ isActive }) => cx('flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2 transition-colors', isActive ? 'bg-white text-r600' : 'hover:bg-white/12')}>{({ isActive }) => <><Avatar name={me.name} /><span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-semibold">{me.name}</span><span className={cx('block truncate text-sm', isActive ? 'text-mute' : 'text-white/80')}>Profil, {roleTitle(s, id)}</span></span></>}</NavLink><Account up /></div><Strata className="h-16 w-full" /></div>
+        <div className="scroll-y min-h-0 flex-1 overflow-y-auto pb-2">
+          <nav aria-label="Menu utama" className="space-y-0.5 px-3">{main.map(side)}</nav>
+          <div className="mx-6 my-2.5 h-px bg-white/20" />
+          <nav aria-labelledby="menu-hmt" className="space-y-0.5 px-3"><h2 id="menu-hmt" className="px-3 pb-1 text-sm font-semibold text-r100">HMT</h2>{hmt.map(side)}</nav>
+          <div className="mx-6 my-2.5 h-px bg-white/20" />
+          <nav aria-label="Menu lain" className="space-y-0.5 px-3">{more.map(side)}</nav>
+        </div>
+        <div><div className="flex items-center gap-1 border-t border-white/20 px-3 pt-2 pb-2"><NavLink to="/profil" className={({ isActive }) => cx('flex min-h-14 min-w-0 flex-1 items-center gap-2.5 rounded-control px-2 transition-colors', isActive ? 'bg-white text-r600' : 'hover:bg-white/12')}>{({ isActive }) => <><Avatar name={me.name} /><span className="min-w-0 flex-1 leading-tight"><span className="block truncate font-semibold">{me.name}</span><span className={cx('block truncate text-sm', isActive ? 'text-mute' : 'text-white/80')}>Profil, {roleTitle(s, id)}</span></span></>}</NavLink><Account up /></div><Strata className="h-12 w-full [@media(max-height:820px)]:hidden" /></div>
       </aside>
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-1 bg-r600 px-3 text-white lg:hidden">

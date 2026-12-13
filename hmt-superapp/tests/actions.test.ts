@@ -72,7 +72,7 @@ describe('dokumen sampai pengesahan', () => {
     const r = s.ratifications[0], a = role('kadiv', 'pab'), ses = photoSession(); const res = Object.fromEntries(r.items.map((i) => [i.documentId, 'sah' as const])); expect(() => A.ratify(s, a, r.id, res)).toThrow(/Kuorum/);
     const st = sessionStats(s, ses.id); for (const m of st.wajib.filter((x) => !recordOf(s, ses.id, x.id)).slice(0, st.quorum - st.hadir)) A.setAttendance(s, role('staf', 'sekjen'), ses.id, m.id, 'hadir', 'Dicatat petugas'); A.ratify(s, a, r.id, res); expect(r.present).toBe(71); expect(docStage(s, s.docs.find((d) => d.id === 'doc-forum')!)).toBe('sah');
   });
-  test('koprik minimal satu hari setelah unggah', () => { const id = A.publishDoc(s, role('kadiv', 'psda'), { divisionId: 'psda', title: 'Baru', summary: 'x', mandatory: true, pages: [['a']], fileName: 'a.pdf' }); expect(() => A.scheduleKoprik(s, role('kadiv', 'psda'), id, nowIso(), 'zoom.us/j/1')).toThrow(/satu hari/); });
+  test('koprik minimal satu hari setelah upload', () => { const id = A.publishDoc(s, role('kadiv', 'psda'), { divisionId: 'psda', title: 'Baru', summary: 'x', mandatory: true, pages: [['a']], fileName: 'a.pdf' }); expect(() => A.scheduleKoprik(s, role('kadiv', 'psda'), id, nowIso(), 'zoom.us/j/1')).toThrow(/satu hari/); });
 });
 
 describe('rapor', () => {
@@ -86,4 +86,21 @@ test('permintaan desain menjadi kartu dan pemesan diberi tahu', () => { A.reques
 test('RSVP menghormati kuota', () => { const p = s.posts.find((x) => x.rsvp && x.divisionId === 'pmb')!; p.rsvp!.quota = s.rsvps.filter((r) => r.postId === p.id).length + 1; A.toggleRsvp(s, 'm0', p.id); expect(() => A.toggleRsvp(s, 'm1', p.id)).toThrow(/penuh/); A.toggleRsvp(s, 'm0', p.id); A.toggleRsvp(s, 'm1', p.id); });
 test('aspirasi anonim tidak menyimpan identitas', () => { const n = [s.audits.length, s.notifs.length]; A.sendAspiration(s, 'm0', { type: 'isu', issue: 'Parkir', body: 'Parkir penuh', anonymous: true }); expect(JSON.stringify(s.aspirations.at(-1))).not.toContain('m0'); expect([s.audits.length, s.notifs.length]).toEqual(n); A.sendAspiration(s, 'm0', { type: 'bulanan', body: 'a', anonymous: true }); expect(() => A.sendAspiration(s, 'm0', { type: 'bulanan', body: 'b', anonymous: true })).toThrow(/sudah/); });
 test('tamu hanya melihat kabar publik, dan pencarian tidak membocorkan NIM tertutup', () => { expect(postsFor(s, null).every((p) => p.public)).toBe(true); const m = s.members.find((x) => !x.visibility.nim && x.id !== 'm0')!; expect(search(s, 'm0', m.nim)).toEqual([]); expect(search(s, 'm0', m.name).some((h) => h.type === 'Anggota')).toBe(true); });
-test('tautan berbahaya ditolak', () => { expect(() => A.saveItem(s, role('kadiv', 'kaprop'), 'news', { title: 'x', url: 'javascript:alert(1)' })).toThrow(/alamat web/); });
+test('link berbahaya ditolak', () => { expect(() => A.saveItem(s, role('kadiv', 'kaprop'), 'news', { title: 'x', url: 'javascript:alert(1)' })).toThrow(/alamat web/); });
+
+describe('perbaikan', () => {
+  const sek = () => role('staf', 'sekjen');
+  const isi = (x: Partial<State['posts'][0]> = {}) => ({ divisionId: 'yb', category: 'kabar' as const, title: 'Uji', body: 'Isi', links: [], public: true, publishAt: nowIso(), angkatan: [], ...x });
+  test('agenda yang dipakai pengesahan tidak bisa dihapus sebelum pengesahannya dibatalkan', () => {
+    const r = s.ratifications.find((x) => !x.at)!; s.sessions = s.sessions.filter((x) => x.eventId !== r.eventId);
+    expect(() => A.deleteEvent(s, sek(), r.eventId)).toThrow(/pengesahan/); A.cancelRatification(s, sek(), r.id); A.deleteEvent(s, sek(), r.eventId);
+    expect(s.confirmations.some((x) => x.eventId === r.eventId)).toBe(false); expect(s.notifs.some((n) => n.href.endsWith(`/${r.eventId}`))).toBe(false);
+  });
+  test('kabar terjadwal baru memberi tahu anggota saat waktunya tiba', () => {
+    const a = role('kadiv', 'yb'), n = s.notifs.length; const id = A.savePost(s, a, isi({ publishAt: new Date(Date.now() + 60_000).toISOString() })); expect(s.notifs).toHaveLength(n); A.releasePosts(s); expect(s.notifs).toHaveLength(n);
+    s.posts.find((p) => p.id === id)!.publishAt = new Date(Date.now() - 1).toISOString(); A.releasePosts(s); A.releasePosts(s); expect(s.notifs).toHaveLength(n + 1);
+  });
+  test('gambar kabar hanya dari sumber yang aman', () => { const a = role('kadiv', 'yb'); expect(() => A.savePost(s, a, isi({ image: 'javascript:alert(1)' }))).toThrow(); expect(() => A.savePost(s, a, isi({ image: 'data:text/html;base64,AAAA' }))).toThrow(); A.savePost(s, a, isi({ image: 'data:image/jpeg;base64,AAAA' })); });
+  test('pop-up hanya diubah Biro Yudha Bumi dan Super Admin', () => { const p = { on: true, title: 'Halo', body: 'Isi' }; expect(s.popup.on).toBe(false); expect(() => A.savePopup(s, role('kadiv', 'sosmas'), p)).toThrow(/izin|Kadiv/); A.savePopup(s, role('kadiv', 'yb'), p); expect(s.popup.on).toBe(true); });
+  test('import anggota tidak mengarang tanggal lahir', () => { A.importMembers(s, acc('admin'), [{ name: 'Uji Coba', nim: '12126999', angkatan: 26, email: 'uji@example.com' }]); expect(s.members.at(-1)!.birth).toBe(''); });
+});

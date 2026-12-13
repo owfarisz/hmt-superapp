@@ -6,7 +6,7 @@ import { memberOf, divName } from '@/lib/selectors';
 import { rolesOf, ROLE_LABEL, BIDANG } from '@/lib/permissions';
 import type { Member, State } from '@/lib/types';
 import { Ask, Note, cx, toast } from '../ui/kit';
-import { Mark, Pit } from '../ui/Pit';
+import { Mark } from '../ui/Pit';
 
 const ICON: Record<string, [LucideIcon, string]> = {
   anggota: [UserRound, 'bg-r100 text-r600'], sekjen: [CalendarCheck2, 'bg-yellow text-ink'], pab: [BookOpenCheck, 'bg-r500 text-white'], msda: [ChartNoAxesColumn, 'bg-navy text-white'], psda: [Sprout, 'bg-sand text-ink'], kesra: [GraduationCap, 'bg-orange text-ink'],
@@ -24,8 +24,8 @@ export default function Login() {
   const s = useStore(); const [ask, setAsk] = useState(false); const stale = isStale();
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)]">
-      <div className="relative h-44 overflow-hidden bg-r50 lg:sticky lg:top-0 lg:h-dvh">
-        <Pit className="absolute inset-0 size-full scale-125 lg:scale-110" />
+      <div className="relative h-44 overflow-hidden bg-r600 lg:sticky lg:top-0 lg:h-dvh">
+        <img src="/media/helm.webp" alt="" className="absolute inset-0 size-full object-cover object-[50%_42%] lg:object-center" />
         <a href="/" className="absolute top-4 left-4 flex items-center gap-2.5 rounded-xl bg-white px-3 py-2 lg:top-8 lg:left-8"><Mark className="size-8" /><span className="display text-lg">HMT-ITB</span></a>
       </div>
       <main className="px-4 pt-6 pb-12 sm:px-10 lg:py-12">

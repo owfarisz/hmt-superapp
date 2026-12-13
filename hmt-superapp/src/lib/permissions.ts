@@ -76,7 +76,7 @@ export const isOfficer = (s: State, id: string) => rolesOf(s, id).length > 0;
 
 export function roleTitle(s: State, memberId: string): string {
   const rs = rolesOf(s, memberId);
-  if (!rs.length) return 'Anggota';
+  if (!rs.length) return 'Non-pengurus';
   return rs.map((a) => {
     if (a.divisionId) return `${ROLE_LABEL[a.role]} ${s.divisions.find((d) => d.id === a.divisionId)?.name ?? ''}`.trim();
     if (a.bidang) return `${ROLE_LABEL[a.role]} ${BIDANG.find((b) => b.id === a.bidang)?.name ?? ''}`;
