@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const errors = new WeakMap<Page, string[]>();
-test.beforeEach(({ page }) => { const list: string[] = []; errors.set(page, list); page.on('pageerror', (e) => list.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/404/.test(m.text())) list.push(m.text()); }); });
+test.beforeEach(({ page }) => { const list: string[] = []; errors.set(page, list); page.on('pageerror', (e) => list.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/404|^INFO:/.test(m.text())) list.push(m.text()); }); });
 test.afterEach(({ page }) => { expect(errors.get(page), 'tidak boleh ada error di konsol').toEqual([]); });
 
 /** Masuk lewat tombol demo, lalu tutup persetujuan privasi dan pop-up indikator. */
@@ -84,10 +84,11 @@ test('PAB mengunggah revisi dari PDF asli', async ({ page, browser }) => {
 
 test('presensi foto: daftar wajah, foto, lalu hasil @hp', async ({ page }) => {
   await masuk(page, 'Anggota', 'Raka'); await page.getByRole('link', { name: /Pengesahan pedoman.*Isi presensi/ }).click();
-  await page.getByRole('button', { name: 'Daftarkan wajah' }).click();
+  await page.getByRole('link', { name: 'Daftarkan di Profil' }).click(); await expect(page).toHaveURL(/\/app\/profil/);
   await page.getByRole('checkbox').check(); await page.getByRole('button', { name: 'Setuju dan lanjut' }).click();
-  for (const n of [1, 2, 3]) await page.getByRole('button', { name: `Ambil foto ${n}` }).click();
-  await toast(page, 'Wajah terdaftar');
+  // Kamera palsu Chrome tidak berisi wajah, jadi pembaca wajah harus bilang begitu, bukan meloloskannya.
+  await expect(page.getByText('Wajah belum terlihat')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Pakai wajah contoh' }).click(); await toast(page, 'Wajah contoh terdaftar'); await expect(page).toHaveURL(/\/app\/presensi/);
   await page.getByRole('button', { name: 'Ambil foto' }).click(); await page.getByRole('button', { name: 'Kirim presensi' }).click();
   await expect(page.getByRole('heading', { name: 'Kamu tercatat hadir' })).toBeVisible();
 });
@@ -107,6 +108,31 @@ test('foto yang meragukan ditinjau petugas, bukan ditolak otomatis', async ({ pa
 test('presensi biasa cukup satu ketukan @hp', async ({ page }) => {
   await masuk(page, 'Anggota', 'Sekar'); await page.getByRole('link', { name: /Briefing kontingen.*Isi presensi/ }).click();
   await page.getByRole('button', { name: 'Saya hadir' }).click(); await expect(page.getByRole('heading', { name: 'Kamu tercatat hadir' })).toBeVisible();
+});
+
+test('organogram: orangnya timbul dan jalurnya menyala saat disorot', async ({ page }) => {
+  await page.goto('/'); const b = page.locator('#bagan'); await b.scrollIntoViewIfNeeded(); await expect(b.locator('.orang')).toHaveCount(28);
+  await page.locator('.orang[data-id=dkk] .bingkai').hover(); await expect(page.locator('.orang[data-id=dkk]')).toHaveClass(/naik/); await expect(page.locator('.orang.jalur')).toHaveCount(2); await expect(b.locator('path.nyala')).toHaveCount(2);
+  expect(await b.locator('img').evaluateAll(async (xs) => { for (const x of xs as HTMLImageElement[]) { x.loading = 'eager'; await x.decode(); } return (xs as HTMLImageElement[]).filter((x) => !x.naturalWidth).length; })).toBe(0);
+});
+
+test('jadwal bulan dan salinan Google Calendar @hp', async ({ page }) => {
+  await masuk(page, 'Anggota', 'Raka'); await page.goto('/app/jadwal'); await page.getByRole('radio', { name: 'Bulan' }).click(); await expect(page).toHaveURL(/tampil=bulan/);
+  const t = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10).replaceAll('-', ''); const ics = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:les', `DTSTART;TZID=Asia/Jakarta:${t}T200000`, `DTEND;TZID=Asia/Jakarta:${t}T210000`, 'SUMMARY:Les gitar dari Google', 'END:VEVENT', 'BEGIN:VEVENT', 'UID:libur', `DTSTART;VALUE=DATE:${t}`, 'SUMMARY:Hari bebas gawai', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  for (const _ of [1, 2]) { await page.getByRole('button', { name: 'Sync Google Calendar' }).click(); await page.locator('input[type=file]').setInputFiles({ name: 'kalender.ics', mimeType: 'text/calendar', buffer: Buffer.from(ics) }); await page.getByRole('button', { name: 'Salin 2 jadwal' }).click(); await toast(page, '2 jadwal disalin'); await expect(page.getByRole('dialog')).toHaveCount(0); }
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hmt-demo')!).personal.filter((x: { gcal?: string }) => x.gcal).length), 'unggah dua kali tidak menggandakan').toBe(2);
+  await expect(page.getByRole('listitem').filter({ hasText: 'Les gitar dari Google' }).first()).toBeVisible(); await expect(page.getByText('Sehari penuh').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Sync Google Calendar' }).click(); await page.getByRole('button', { name: 'Hapus jadwal Google' }).click(); await expect(page.getByText('Les gitar dari Google')).toHaveCount(0);
+});
+
+test('"Perlu kamu isi" menampilkan tiga, lalu semuanya', async ({ page }) => {
+  await masuk(page, 'Anggota', 'Raka'); const p = page.locator('section', { has: page.getByRole('heading', { name: 'Perlu kamu isi' }) }); await expect(p.getByRole('listitem')).toHaveCount(3);
+  await p.getByRole('button', { name: /Lihat \d+ lagi/ }).click(); expect(await p.getByRole('listitem').count()).toBeGreaterThan(3); await expect(p.getByText('Daftarkan wajah untuk presensi')).toBeVisible();
+});
+
+test('profil dibuka dari kiri bawah', async ({ page }) => {
+  await masuk(page, 'Anggota', 'Raka'); await expect(page.getByRole('navigation', { name: 'Menu utama' }).first().getByRole('link', { name: 'Profil' })).toHaveCount(0);
+  const l = page.locator('aside').getByRole('link', { name: /Raka.*Profil/ }); expect((await l.boundingBox())!.y).toBeGreaterThan(600); await l.click(); await expect(page.getByRole('heading', { level: 1, name: 'Profil' })).toBeVisible();
 });
 
 test('daftar ikut kegiatan mengurangi kursi', async ({ page }) => {
@@ -154,7 +180,7 @@ test('reset mengembalikan data contoh', async ({ page }) => {
 test('semua halaman muat di layar 360 px tanpa tergeser ke samping', async ({ browser }) => {
   const c = await browser.newContext({ viewport: { width: 360, height: 740 } }), page = await c.newPage(); const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message));
   await masuk(page, 'Super Admin', 'Farhan');
-  for (const p of ['', '/jadwal', '/akademik', '/hmt', '/hmt?tab=dokumen', '/hmt?tab=divisi', '/hmt/dokumen/doc-gdk', '/rapor', '/profil', '/anggota', '/cari?q=uas', '/notifikasi', '/desain', '/kelola', '/kelola/agenda', '/kelola/kehadiran', '/kelola/presensi', '/kelola/dokumen', '/kelola/konten', '/kelola/data', '/kelola/data/finances', '/kelola/akun', '/kelola/akun?tab=divisi', '/kelola/akun?tab=periode', '/kelola/sistem', '/kelola/sistem?tab=log']) {
+  for (const p of ['', '/jadwal', '/akademik', '/hmt', '/jadwal?tampil=bulan', '/hmt?tab=dokumen', '/hmt?tab=layanan', '/hmt?tab=divisi', '/hmt/dokumen/doc-gdk', '/rapor', '/profil', '/anggota', '/cari?q=uas', '/notifikasi', '/desain', '/kelola', '/kelola/agenda', '/kelola/kehadiran', '/kelola/presensi', '/kelola/dokumen', '/kelola/konten', '/kelola/data', '/kelola/data/finances', '/kelola/akun', '/kelola/akun?tab=divisi', '/kelola/akun?tab=periode', '/kelola/sistem', '/kelola/sistem?tab=log']) {
     await page.goto('/app' + p); await page.locator('h1').waitFor(); const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) bad.push(`${p}: lebih ${over}px`);
   }
   expect(bad).toEqual([]); await c.close();
